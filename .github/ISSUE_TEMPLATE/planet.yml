@@ -1,0 +1,25 @@
+name: Propose a planet · 提议新星球
+description: Where should the next flight go? 下一趟航班飞去哪里？
+title: "[Planet] "
+body:
+  - type: markdown
+    attributes:
+      value: "Use a fictional example. Please leave personal details out. 请使用虚构例子，不要留下个人信息。"
+  - type: input
+    id: name
+    attributes:
+      label: Planet name · 星球名称
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would make someone want to visit? 谁会想去这里？
+    validations:
+      required: true
+  - type: input
+    id: law
+    attributes:
+      label: One absurd local law · 一条离谱的当地规定
+    validations:
+      required: true

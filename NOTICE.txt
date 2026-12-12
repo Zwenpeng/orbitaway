@@ -1,0 +1,13 @@
+OrbitAway / 请假宇宙
+
+Code, writing and training examples in this repository are released under the MIT license.
+The cover and destination atlas were created for OrbitAway with OpenAI ImageGen.
+They are included in the same grant to the extent of the author's rights.
+
+Locally served fonts from Fontsource are distributed under the SIL Open Font License 1.1.
+The build includes their respective notices under fonts/:
+Archivo Black (archivo-black.txt), Space Mono (space-mono.txt),
+DM Sans (dm-sans.txt), Noto Sans SC (noto-sans-sc.txt).
+QR Code Generator for JavaScript is copyright (c) 2009 Kazuhiko Arase.
+The MIT license text distributed in LICENSE applies to that dependency as well.
+GitHub is a trademark of GitHub, Inc. Its mark is used only to link to the project.

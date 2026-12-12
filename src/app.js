@@ -14,12 +14,45 @@ let lang =
     ? 'zh'
     : 'en'
 const t = (zh, en) => (lang === 'zh' ? zh : en)
-const key = 'orbitaway.stamps.1'
+// A separate key per planet prevents stale tabs from overwriting other visits.
+const previousPassport = 'orbitaway.stamps.1'
+const stampPrefix = 'orbitaway.stamp.2.'
 let stamps = []
-try {
-  const value = JSON.parse(localStorage.getItem(key))
-  stamps = worlds.filter((w) => Array.isArray(value) && value.includes(w.code)).map((w) => w.code)
-} catch {}
+function loadPassport() {
+  try {
+    let previous = []
+    try {
+      const saved = JSON.parse(localStorage.getItem(previousPassport))
+      if (Array.isArray(saved)) previous = saved
+    } catch {}
+    stamps = worlds
+      .map((w) => w.code)
+      .filter((code) => previous.includes(code) || localStorage.getItem(stampPrefix + code) === '1')
+  } catch {
+    // Storage is optional. Keep in-memory stamps in restricted browsers.
+  }
+}
+loadPassport()
+
+function refreshCounts() {
+  const nav = $('nav [data-do="passport"]')
+  nav.querySelector('b')?.remove()
+  if (stamps.length) {
+    const badge = document.createElement('b')
+    badge.textContent = stamps.length
+    nav.append(badge)
+  }
+  const count = $('#stamp-count')
+  if (count) count.textContent = stamps.length
+}
+
+window.addEventListener('storage', ({ key }) => {
+  if (key !== null && key !== previousPassport && !key.startsWith(stampPrefix)) return
+  loadPassport()
+  refreshCounts()
+  if (modal.open && modal.querySelector('.collection')) openPassport()
+})
+
 let text = '',
   trip = null,
   used = [],
@@ -125,7 +158,7 @@ function result() {
     <div class="sectiontitle">${I('planet')}<h2>${t('一日旅行攻略', 'Your day away')}</h2><small>FIELD GUIDE</small><i></i></div>
     <div class="stops">${d.stops.map((stop, j) => `<article><b>${I('star')} ${['09:00', '14:00', '19:30'][j]}</b><p>${stop}</p></article>`).join('')}</div>
     <div class="customs"><div><b>${t('当地规定', 'Local law')}</b>${d.law}</div><div><b>${t('返程纪念品', 'Take home')}</b>${d.gift}</div></div>
-    <button class="stamped" data-do="passport">${I('book')}${t('查看护照', 'Open passport')} · ${stamps.length}/9 ${I('arrow')}</button>
+    <button class="stamped" data-do="passport">${I('book')}${t('查看护照', 'Open passport')} · <span id="stamp-count">${stamps.length}</span>/9 ${I('arrow')}</button>
   </main>`
 }
 function render(scroll = true) {
@@ -180,7 +213,8 @@ function issue(next) {
   const code = worlds[next.i].code
   if (!stamps.includes(code)) stamps.push(code)
   try {
-    localStorage.setItem(key, JSON.stringify(stamps))
+    localStorage.setItem(stampPrefix + code, '1')
+    loadPassport()
   } catch {}
   render()
 }
@@ -261,8 +295,10 @@ const actions = {
   erase() {
     stamps = []
     try {
-      localStorage.removeItem(key)
+      localStorage.removeItem(previousPassport)
+      for (const w of worlds) localStorage.removeItem(stampPrefix + w.code)
     } catch {}
+    refreshCounts()
     openPassport()
   },
   claim() {

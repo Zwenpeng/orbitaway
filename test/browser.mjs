@@ -81,7 +81,14 @@ try {
       await other.locator('.stops p').allTextContents(),
       await page.locator('.stops p').allTextContents(),
     )
-    await other.close()
+    // A second tab can earn a stamp while the first one's passport is open.
+    await act('passport')
+    await act('atlas', other)
+    await other.locator('.atlas [data-flight="4"]').click()
+    await page
+      .locator('.collection [data-flight="4"]:enabled')
+      .waitFor({ state: 'attached', timeout: 5000 })
+    await act('close')
     await page.bringToFront()
     const log = await page.evaluate(() => {
       window.drawn = []
@@ -114,12 +121,22 @@ try {
     }
     await act('reroute')
     assert.doesNotMatch(await page.locator('.codes').textContent(), /EOD/)
+    await act('atlas')
+    await page.locator('.atlas [data-flight="3"]').click()
+    await other.reload()
+    await act('passport', other)
+    for (const index of [0, 2, 3, 4]) {
+      assert.ok(await other.locator('.collection [data-flight="' + index + '"]').isEnabled())
+    }
+    await other.close()
     await act('passport')
-    assert.ok((await page.locator('.collection button:enabled').count()) >= 2)
+    assert.ok((await page.locator('.collection button:enabled').count()) >= 4)
     await act('clear')
     await act('erase')
     assert.equal(await page.locator('.collection button:enabled').count(), 0)
     await act('close')
+    assert.equal(await page.locator('nav [data-do="passport"] b').count(), 0)
+    assert.equal(await page.locator('#stamp-count').textContent(), '0')
   }
   assert.deepEqual(errors, [])
   assert.ok(

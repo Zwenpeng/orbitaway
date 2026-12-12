@@ -8,7 +8,7 @@
 
 **[立即登机 ↗](https://zwenpeng.github.io/orbitaway/?lang=zh)** · [领取一张被窝星云同行票](https://zwenpeng.github.io/orbitaway/?lang=zh#join/ZZZ/2e1d) · [下载单文件离线版](https://github.com/Zwenpeng/orbitaway/releases/latest/download/OrbitAway.html) · [English](README.md)
 
-[![输入一件烦心事，收到一张去准点落日星的登机牌](docs/demo-zh.gif)](https://zwenpeng.github.io/orbitaway/?lang=zh)
+[![飞到被窝星云，休息一分钟后写张明信片。动图加速展示计时过程。](docs/demo-zh.gif)](https://zwenpeng.github.io/orbitaway/?lang=zh)
 
 </div>
 
@@ -17,6 +17,12 @@
 > 一只鹦鹉会替你参会。它只会说一句“今天先到这儿”。
 >
 > **地球 → 准点落日星**　去沙滩上写下明天的待办，潮水负责点选“全部完成”。
+
+## 不想打字也能出发
+
+- **[今日盲航](https://zwenpeng.github.io/orbitaway/?lang=zh#daily)** 每个本地日期开一趟神秘航班。连续九天登机，刚好逛完九颗星球。
+- **[星际休息舱](https://zwenpeng.github.io/orbitaway/?lang=zh#lounge)** 可以选 1、3 或 5 分钟。每颗星球有不同的三步小活动，环境音按需开启。切到其他标签页仍会计时，关掉休息舱会结束本次休息。完成后护照上会亮起一枚金色星章。
+- **[写张明信片](https://zwenpeng.github.io/orbitaway/?lang=zh#postcard)** 选一颗星球，写下收件人、署名和留言，保存为 1200 × 900 的图片。支持系统分享的设备还可以直接分享图片。朋友扫描主票明信片上的二维码，就能领取同一趟航班的邻座。
 
 ## 挑一趟航班
 
@@ -36,13 +42,17 @@
 
 保存一张 **1080 × 1840** 的长图，就能带走登机牌、一日攻略、当地规定和返程纪念品。朋友扫描主票上的二维码，或打开你复制的邀请链接，就能拿到相同航班、同一排的 B 座。护照可以收集九枚印章。
 
+早、中、晚的活动都可以单独更换，航班和座位保持不变。点“收藏此票”后，可以在护照里找回原来的航班、座位和行程。修改会同步到收藏，已分享的链接保留当时的行程。
+
 ## AI 做了什么
 
-项目用 [592 条中英文短句](models/examples.mjs) 训练多分类逻辑回归模型。[构建脚本](scripts/train.mjs) 在本地完成训练，网页用[字词特征](src/router.js)推断主题。第二个明显的主题会影响纪念品。线索很少时会派出惊喜航班。
+项目用 [808 条中英文短句](models/examples.mjs) 训练多分类逻辑回归模型。[构建脚本](scripts/train.mjs) 在本地完成训练，网页用[字词特征](src/router.js)推断主题。第二个明显的主题会影响纪念品。线索很少时会派出惊喜航班。
 
 攻略从[双语故事库](src/worlds.js)中组合，每颗星球有八种行程。部分场景会触发[专属塔台回信](src/flight.js)。全程无需账号或 API Key。模型对反讽、冷门说法和复杂语境可能判断不准，可以点“换个星球”。
 
-网页只请求静态资源。输入原文保留在当前页面内存，护照在本机保存到过的星球代码。分享链接和主票二维码只带目的地与随机票号，看到的人可能猜到相关主题。同行票可以重复领取，所有航班均为虚构。
+网页只请求静态资源。烦心事原文保留在当前页面内存。护照只在本机保存星球印章、休息星章和主动收藏的票号与行程选项。浏览器禁用存储时，这些记录只在本次访问期间有效。清空护照会同时清除三类记录。
+
+明信片的姓名和留言会印在图片上，关闭编辑器后不保存草稿。邀请链接和主票二维码包含目的地、票号及调整过的行程选项，看到的人可能猜到相关主题。同行票可以重复领取，B 座的二维码指向首页。所有航班均为虚构。
 
 ## 本地启动
 
@@ -57,7 +67,7 @@ npm start
 
 - `npm test` 检查主题匹配、同行票解析、相邻座位和换票逻辑。
 - 保持服务运行，另开终端执行 `npm run test:browser`，用本机 Chrome 测试中英文布局、海报、二维码和隐私。
-- `npm run offline` 生成可双击打开的 `output/OrbitAway.html`，执行 `node test/offline.mjs` 可做断网测试。扫码领取同行票时需要联网。
+- `npm run offline` 生成可双击打开的 `output/OrbitAway.html`，执行 `npm run test:offline` 可做断网测试。扫码领取同行票时需要联网。
 
 部署自己的版本时，请一并修改 [线上地址](src/assets.js)、海报页脚、分享元数据和二维码测试。
 

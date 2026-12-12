@@ -1,9 +1,13 @@
 import { art, site } from './assets.js'
 import model from './model.js'
 import { worlds } from './worlds.js'
-import { plan, manifest, invitation, readInvitation, radio } from './flight.js'
+import { plan, manifest, invitation, readInvitation, radio, swapStop, dailyTrip } from './flight.js'
 import { icon as I, picture, seal, tags } from './ui.js'
 import { exportPass } from './poster.js'
+import { services, compose, download } from './desk.js'
+import { isPassportKey, passport, ticketKey } from './passport.js'
+import { openLounge } from './lounge.js'
+import qrcode from './qrcode.mjs'
 
 const $ = (sel) => document.querySelector(sel)
 const app = $('#app')
@@ -14,43 +18,35 @@ let lang =
     ? 'zh'
     : 'en'
 const t = (zh, en) => (lang === 'zh' ? zh : en)
-// A separate key per planet prevents stale tabs from overwriting other visits.
-const previousPassport = 'orbitaway.stamps.1'
-const stampPrefix = 'orbitaway.stamp.2.'
-let stamps = []
-function loadPassport() {
-  try {
-    let previous = []
-    try {
-      const saved = JSON.parse(localStorage.getItem(previousPassport))
-      if (Array.isArray(saved)) previous = saved
-    } catch {}
-    stamps = worlds
-      .map((w) => w.code)
-      .filter((code) => previous.includes(code) || localStorage.getItem(stampPrefix + code) === '1')
-  } catch {
-    // Storage is optional. Keep in-memory stamps in restricted browsers.
-  }
+const wallet = passport()
+const saved = wallet.state
+
+function bookmarkText() {
+  return I('bookmark') + (wallet.has(trip) ? t('已收藏', 'Bookmarked') : t('收藏此票', 'Bookmark pass'))
 }
-loadPassport()
 
 function refreshCounts() {
   const nav = $('nav [data-do="passport"]')
   nav.querySelector('b')?.remove()
-  if (stamps.length) {
+  if (saved.stamps.length) {
     const badge = document.createElement('b')
-    badge.textContent = stamps.length
+    badge.textContent = saved.stamps.length
     nav.append(badge)
   }
   const count = $('#stamp-count')
-  if (count) count.textContent = stamps.length
+  if (count) count.textContent = saved.stamps.length
+  const btn = $('[data-do="keep"]')
+  if (btn) {
+    btn.innerHTML = bookmarkText()
+    btn.setAttribute('aria-pressed', String(wallet.has(trip)))
+  }
 }
 
 window.addEventListener('storage', ({ key }) => {
-  if (key !== null && key !== previousPassport && !key.startsWith(stampPrefix)) return
-  loadPassport()
+  if (!isPassportKey(key)) return
+  wallet.refresh()
   refreshCounts()
-  if (modal.open && modal.querySelector('.collection')) openPassport()
+  if (modal.open && modal.classList.contains('passport')) openPassport(true)
 })
 
 let text = '',
@@ -74,7 +70,7 @@ function brand() {
 function header() {
   return `<header>${brand()}<nav>
   <button data-do="atlas" aria-label="${t('星球图鉴', 'Destinations')}">${I('planet')}<span>${t('星球图鉴', 'Destinations')}</span></button>
-  <button data-do="passport" aria-label="${t('旅行护照', 'Passport')}">${I('book')}<span>${t('旅行护照', 'Passport')}</span>${stamps.length ? '<b>' + stamps.length + '</b>' : ''}</button>
+  <button data-do="passport" aria-label="${t('旅行护照', 'Passport')}">${I('book')}<span>${t('旅行护照', 'Passport')}</span>${saved.stamps.length ? '<b>' + saved.stamps.length + '</b>' : ''}</button>
   <i></i><button data-do="lang" aria-label="${t('Switch to English', '切换到中文')}">${I('globe')}${t('EN', '中文')}</button>
   <a href="${github}" target="_blank" rel="noopener noreferrer" aria-label="GitHub">${I('github')}</a>
   </nav></header>`
@@ -106,6 +102,7 @@ function counter() {
       <figcaption><span>${I('star')} ORBITAWAY &nbsp; / &nbsp; VOYAGE 01</span><span>EARTH &nbsp; → &nbsp; ∞</span></figcaption>
       <div class="postmark">${seal()}</div></figure>
     </div>
+    ${services(t, true)}
     <section class="board">
       <div class="sectiontitle">${I('ticket')}<h2>${t('今日航班', 'Departures')}</h2><small>${t('DEPARTURES', 'FROM EARTH')}</small><i></i>
         <button data-do="board">${I('refresh')}${t('换一批', 'Next flights')}</button>
@@ -137,9 +134,11 @@ function result() {
   const mode =
     trip.seat === 'B'
       ? t('同行票 · 已入座', 'Travel buddy · Seat claimed')
-      : trip.surprise
-        ? t('惊喜航班', 'Mystery flight')
-        : t('已签发', 'Cleared for takeoff')
+      : trip.daily
+        ? t('今日盲航', 'Flight of the day')
+        : trip.surprise
+          ? t('惊喜航班', 'Mystery flight')
+          : t('已签发', 'Cleared for takeoff')
   const status =
     trip.seat === 'B'
       ? t(
@@ -148,17 +147,19 @@ function result() {
         )
       : radio(text, lang, d)
   return `<main class="result">
-    <div class="resultnav"><button data-do="home">${I('back')}${t('回到地球', 'Back to Earth')}</button><small>OA &nbsp; / &nbsp; ${mode}</small></div>
+    <div class="resultnav"><button data-do="home">${I('back')}${t('回到地球', 'Back to Earth')}</button><small>${mode}</small><button data-do="keep" aria-pressed="${wallet.has(trip)}">${bookmarkText()}</button></div>
     <h1>${t('下一站，', 'Next stop, ')}<span>${d.name}${t('。', '.')}</span></h1>
     <p class="dispatch">${status}</p>
     ${pass(d)}
     <div class="actions"><button class="primary" data-do="save">${I('save')}${t('保存登机牌和攻略', 'Save pass & guide')}</button>
     ${trip.seat === 'A' ? `<button class="secondary" data-do="share">${I('pair')}${t('约朋友坐邻座', 'Invite a seatmate')}</button>` : ''}
     <button class="plain" data-do="reroute">${I('refresh')}${t('换个星球', 'Fly elsewhere')}</button></div>
+    ${services(t)}
     <div class="sectiontitle">${I('planet')}<h2>${t('一日旅行攻略', 'Your day away')}</h2><small>FIELD GUIDE</small><i></i></div>
-    <div class="stops">${d.stops.map((stop, j) => `<article><b>${I('star')} ${['09:00', '14:00', '19:30'][j]}</b><p>${stop}</p></article>`).join('')}</div>
+    <div class="stops">${d.stops.map((stop, j) => `<article><b>${I('star')} ${['09:00', '14:00', '19:30'][j]}</b><button data-swap="${j}"></button><p aria-live="polite">${stop}</p></article>`).join('')}</div>
+    <div class="edit-note" ${d.swap ? '' : 'hidden'}>${t('行程已调整。旧邀请不变，需要同行时请重新分享。', 'The old invite still shows the previous plan. Share again for this version.')}<button data-do="restore">${I('reset')}${t('恢复原行程', 'Reset stops')}</button></div>
     <div class="customs"><div><b>${t('当地规定', 'Local law')}</b>${d.law}</div><div><b>${t('返程纪念品', 'Take home')}</b>${d.gift}</div></div>
-    <button class="stamped" data-do="passport">${I('book')}${t('查看护照', 'Open passport')} · <span id="stamp-count">${stamps.length}</span>/9 ${I('arrow')}</button>
+    <button class="stamped" data-do="passport">${I('book')}${t('查看护照', 'Open passport')} · <span id="stamp-count">${saved.stamps.length}</span>/9 ${I('arrow')}</button>
   </main>`
 }
 function render(scroll = true) {
@@ -169,6 +170,7 @@ function render(scroll = true) {
     (trip ? result() : counter()) +
     `<footer><span>© ORBITAWAY &nbsp; ✦ &nbsp; ${t('虚构航班，仅供娱乐', 'FICTIONAL FLIGHTS ONLY')}</span><button data-do="about">${t('关于本次航行', 'About the flight')}</button></footer>`
   if (!trip) $('#worry').value = text
+  else editItinerary(trip, false)
   if (scroll) window.scrollTo(0, 0)
 }
 function show(title, body, style = '') {
@@ -187,14 +189,35 @@ function showInvite() {
     'join',
   )
 }
-function openPassport() {
+function openPassport(preserve = false) {
+  const before = preserve === true ? modal.scrollTop : 0
+  const { stamps, stars, tickets, persistent } = saved
+  const rows = tickets
+    .map((ticket) => {
+      const d = manifest(ticket, lang)
+      return `<li><button data-reopen="${ticketKey(ticket)}">${picture(d.i)}
+      <span><strong>${d.name}</strong><small>${d.flight} · ${d.seat} · ${d.id}</small></span>${I('arrow')}</button>
+      <button data-forget="${ticketKey(ticket)}" aria-label="${t('取消收藏', 'Remove bookmark')} ${d.flight} ${d.seat}">${I('remove')}</button></li>`
+    })
+    .join('')
   show(
     t('我的星际护照', 'My passport') + ' · ' + stamps.length + '/9',
-    `<p>${t('每次登机都会留下一枚印章，点亮的印章可以重游。', 'Each destination leaves a stamp. Choose a collected stamp to return.')}</p>
-    <div class="collection">${worlds.map((w) => `<button style="--accent:${w.color}" data-flight="${w.i}" ${stamps.includes(w.code) ? '' : 'disabled'}><b>${I('star')}${w.code}${I('star')}</b>${w[lang][0]}</button>`).join('')}</div>
-    <div class="manage"><span>${t('只在此浏览器保存星球代码', 'Only planet codes are saved here')}</span>
-    ${stamps.length ? `<button data-do="clear">${t('清空记录', 'Clear stamps')}</button>` : ''}</div>`,
+    `<div class="achievements"><span>★ ${t('休息星章', 'Rest stars')} ${stars.length}/9</span><span>${stars.length === 9 ? t('九星领航员', 'Star navigator') : t('完成一次休息，为星球点亮星章', 'Finish a break to light up a planet')}</span></div>
+    <div class="collection">${worlds
+      .map(
+        (
+          w,
+        ) => `<button style="--accent:${w.color}" data-flight="${w.i}" ${stamps.includes(w.code) ? '' : 'disabled'}>
+    <b>${I('star')}${w.code}${I('star')}${stars.includes(w.code) ? '<i aria-label="' + t('已获得休息星章', 'Rest star earned') + '">★</i>' : ''}</b>${w[lang][0]}</button>`,
+      )
+      .join('')}</div>
+    <section class="keeps"><h3>${I('bookmark')}${t('收藏的登机牌', 'Saved passes')} · ${tickets.length}</h3>
+    ${rows ? '<ul>' + rows + '</ul>' : '<p>' + t('点亮的印章可以重游。要找回原航班和行程，请在票面上方点“收藏此票”。', 'Pick a stamp to fly again. Bookmark a pass to keep its exact seat and stops.') + '</p>'}</section>
+    <div class="manage"><span>${persistent ? t('仅在此浏览器保存', 'Saved in this browser only') : t('存储不可用，仅本页有效', 'Session only. Storage unavailable.')}</span>
+    ${stamps.length + stars.length + tickets.length ? '<button data-do="clear">' + t('清空护照', 'Clear passport') + '</button>' : ''}</div>`,
+    'passport',
   )
+  modal.scrollTop = before
 }
 function setText(value) {
   text = value
@@ -205,17 +228,13 @@ function clearHash() {
   if (location.hash) history.replaceState(null, '', location.pathname + location.search)
   invite = null
 }
-function issue(next) {
-  if (modal.open) modal.close()
+function issue(next, keepModal = false) {
+  if (modal.open && !keepModal) modal.close()
   clearHash()
   trip = next
   used.push(next.i)
   const code = worlds[next.i].code
-  if (!stamps.includes(code)) stamps.push(code)
-  try {
-    localStorage.setItem(stampPrefix + code, '1')
-    loadPassport()
-  } catch {}
+  wallet.visit(code)
   render()
 }
 function share() {
@@ -225,12 +244,22 @@ function share() {
   show(
     t('给朋友留个座', 'Save a seat'),
     `<p>${t('把链接发给朋友。打开后，朋友可以领取同一航班的 ' + d.neighbor + ' 座登机牌。', 'Send this link to a friend to claim seat ' + d.neighbor + ' on your flight.')}</p>
+    <div id="live-qr"></div>
     <div class="postcard-copy" id="share-copy"></div>
     <input aria-label="URL" id="share-url" readonly>
-    <p class="fine">${I('lock')}${t('链接只有星球代码和随机票号。持链接的人都可以领票。', 'Only a destination and random trip ID are shared. Anyone with the link can claim a pass.')}</p>
+    <p class="fine">${I('lock')}${t('二维码和链接包含目的地、票号和行程选项。任何人都能领票。', 'Anyone with this link or QR can claim a seat. It carries a destination, ticket ID and stop choices.')}</p>
     <button class="primary" data-do="copy">${t('复制邀请函和链接', 'Copy invite & link')}</button>
     <button class="linkonly" data-do="linkonly">${t('仅复制链接', 'Copy just the link')}</button>`,
   )
+  const qr = qrcode(0, 'M')
+  qr.addData(site + invitation(trip))
+  qr.make()
+  $('#live-qr').innerHTML = qr.createSvgTag({
+    cellSize: 4,
+    margin: 16,
+    scalable: true,
+    alt: t('扫码领取邻座', 'Scan for the next seat'),
+  })
   $('#share-url').value = url
   $('#share-copy').textContent = t(
     '本人已向地球请假，正在' + d.name + '度假。' + d.tag + ' 给你留了 ' + d.neighbor + ' 座，一起走吗？',
@@ -252,7 +281,72 @@ function launch() {
   used = []
   issue(plan(text, model, seed()))
 }
+function editItinerary(updated, persist = true) {
+  const kept = wallet.has(trip)
+  trip = updated
+  if (kept && persist) wallet.keep(trip)
+  const d = manifest(trip, lang)
+  document.querySelectorAll('.stops article').forEach((article, n) => {
+    const changed = Boolean(d.swap & (1 << n))
+    const btn = article.querySelector('button')
+    btn.innerHTML =
+      I(changed ? 'reset' : 'refresh') + (changed ? t('换回来', 'Undo') : t('换一个', 'Swap'))
+    btn.setAttribute('aria-pressed', String(changed))
+    btn.setAttribute(
+      'aria-label',
+      (changed ? t('恢复行程', 'Undo edit') : t('替换行程', 'Swap activity')) +
+        ' ' +
+        ['09:00', '14:00', '19:30'][n],
+    )
+    const p = article.querySelector('p')
+    if (p.textContent !== d.stops[n]) p.textContent = d.stops[n]
+  })
+  $('.edit-note').hidden = !d.swap
+}
+function activity(kind) {
+  if (!trip) {
+    show(
+      kind === 'lounge'
+        ? t('想去哪里歇一会儿？', 'Where will you take a break?')
+        : t('想从哪里寄出？', 'Where are you writing from?'),
+      `<div class="picker">${worlds.map((w) => `<button data-activity="${kind}" data-place="${w.i}">${picture(w.i)}<span>${w[lang][0]}</span></button>`).join('')}</div>`,
+      'choose',
+    )
+    return
+  }
+  const d = manifest(trip, lang)
+  if (kind === 'lounge') {
+    openLounge({ d, lang, show, onComplete: () => wallet.rest(d.code) })
+  } else compose({ d, lang, t, show })
+}
 const actions = {
+  daily() {
+    used = []
+    text = ''
+    issue(dailyTrip())
+  },
+  lounge() {
+    activity('lounge')
+  },
+  postcard() {
+    activity('postcard')
+  },
+  restore() {
+    editItinerary({ ...trip, swap: 0 })
+  },
+  keep() {
+    const removing = wallet.has(trip)
+    if (removing) wallet.forget(trip)
+    else wallet.keep(trip)
+    refreshCounts()
+    toast(
+      removing
+        ? t('已取消收藏', 'Bookmark removed')
+        : !saved.persistent
+          ? t('本次访问期间保留', 'Saved for this session only')
+          : t('已收藏，修改行程也会同步保存', 'Saved to your passport with future edits'),
+    )
+  },
   close: () => modal.close(),
   home() {
     trip = null
@@ -289,15 +383,11 @@ const actions = {
   clear() {
     show(
       t('清空护照？', 'Clear passport?'),
-      `<p>${t('本机的星球印章将被移除。', 'The stamps in this browser will be removed.')}</p><button class="primary" data-do="erase">${t('确认清空', 'Clear stamps')}</button>`,
+      `<p>${t('这会清除本机护照的全部印章、休息星章和收藏的登机牌。', 'All stamps, rest stars and saved passes in this browser will be removed.')}</p><button class="primary" data-do="erase">${t('确认清空', 'Clear stamps')}</button>`,
     )
   },
   erase() {
-    stamps = []
-    try {
-      localStorage.removeItem(previousPassport)
-      for (const w of worlds) localStorage.removeItem(stampPrefix + w.code)
-    } catch {}
+    wallet.clear()
     refreshCounts()
     openPassport()
   },
@@ -339,11 +429,7 @@ const actions = {
     try {
       const d = manifest(trip, lang)
       const blob = await exportPass(d, lang)
-      const a = document.createElement('a')
-      a.href = URL.createObjectURL(blob)
-      a.download = 'OrbitAway-' + d.code + '-' + d.seat + '.png'
-      a.click()
-      setTimeout(() => URL.revokeObjectURL(a.href), 60000)
+      download(blob, 'OrbitAway-' + d.code + '-' + d.seat + '.png')
     } catch (err) {
       console.error(err)
       toast(t('印制失败，请重新加载后再试。', 'Printing failed. Reload and try again.'))
@@ -355,8 +441,8 @@ const actions = {
   about() {
     show(
       t('关于请假宇宙', 'About OrbitAway'),
-      `<p>${t('这是一家虚构的星际旅行社。我们用 592 条中英文短句训练了一个小型分类模型，在你的浏览器里匹配九颗星球，再从写好的故事中组合行程。没有明显线索时，塔台会派出惊喜航班。', 'A fictional travel agency. A small classifier trained on 592 English and Chinese phrases picks a planet in your browser. Your trip combines written scenes. Weak signals get a mystery flight.')}</p>
-    <p>${t('原文不上传，不写入护照，也不会印在图片上。主票上的二维码可以领取同行票。护照只在本机保存到过的星球代码。同行票是虚构纪念品，可以重复领取。', 'Your words stay in page memory, off the network and off the poster. The main poster’s QR code issues a companion pass. The passport stores only destination codes in this browser. Companion passes are fictional and reusable.')}</p>
+      `<p>${t('这是一家虚构的星际旅行社。我们用 ' + model.rows + ' 条中英文短句训练了一个小型分类模型，在你的浏览器里匹配九颗星球，再从写好的故事中组合行程。没有明显线索时，塔台会派出惊喜航班。', 'A fictional travel agency. A small classifier trained on ' + model.rows + ' English and Chinese phrases picks a planet in your browser. Your trip combines written scenes. Weak signals get a mystery flight.')}</p>
+    <p>${t('烦心事原文不上传，不写入护照，也不会印在图片上。主票上的二维码可以领取同行票。护照仅在本机保留印章、休息星章和你主动收藏的票号与行程选项。明信片会印上你填写的内容，关闭后不保留草稿。同行票是虚构纪念品，可以重复领取。', 'Your words stay in page memory, off the network and off the poster. The main poster’s QR code issues a companion pass. Your passport stores stamps, rest stars and bookmarked ticket settings in this browser. Postcards print what you enter. Drafts are discarded on close. Companion passes are fictional and reusable.')}</p>
     <a href="${github}" target="_blank" rel="noopener noreferrer">${I('github')} ${t('在 GitHub 查看源码', 'Explore on GitHub')} ${I('arrow')}</a>`,
     )
   },
@@ -364,7 +450,28 @@ const actions = {
 document.addEventListener('click', (e) => {
   const btn = e.target.closest('button')
   if (!btn || btn.disabled) return
-  const { do: action, sample, flight } = btn.dataset
+  const { do: action, sample, flight, swap, activity: kind, place, reopen, forget } = btn.dataset
+  if (kind) {
+    text = ''
+    used = []
+    issue({ i: Number(place), seed: seed(), seat: 'A' }, true)
+    activity(kind)
+    return
+  }
+  if (swap !== undefined) editItinerary(swapStop(trip, Number(swap)))
+  if (reopen || forget) {
+    const item = saved.tickets.find((ticket) => ticketKey(ticket) === (reopen || forget))
+    if (!item) return openPassport()
+    if (reopen) {
+      text = ''
+      used = []
+      issue({ ...item })
+    } else {
+      wallet.forget(item)
+      refreshCounts()
+      openPassport(true)
+    }
+  }
   if (sample !== undefined) setText(tags[lang][Number(sample)])
   if (flight !== undefined) {
     text = ''
@@ -397,11 +504,20 @@ modal.addEventListener('click', (e) => {
   }
 })
 modal.addEventListener('close', () => {
+  if (modal.open) return
   if (invite) clearHash()
+  modal.replaceChildren()
 })
-window.addEventListener('hashchange', () => {
+function followLink() {
   invite = readInvitation(location.hash)
-  if (invite) showInvite()
-})
+  if (invite) return showInvite()
+  if (location.hash === '#daily') return actions.daily()
+  if (location.hash === '#postcard' || location.hash === '#lounge') {
+    const kind = location.hash.slice(1)
+    clearHash()
+    activity(kind)
+  } else if (modal.classList.contains('join')) modal.close()
+}
+window.addEventListener('hashchange', followLink)
 render()
-if (invite) showInvite()
+followLink()

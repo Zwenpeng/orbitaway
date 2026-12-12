@@ -1,5 +1,10 @@
 import { art } from './assets.js'
 const paths = {
+  bookmark: '<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/>',
+  mail: '<rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7M3 18l6-7m6 0 6 7"/>',
+  moon: '<path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12ZM18 2v7m-3.5-3.5h7M12 8v3m-1.5-1.5h3"/>',
+  reset: '<path d="M4 4v6h6m-6 0a8.5 8.5 0 1 1 1 7"/>',
+  remove: '<path d="M3 6h18M8 6V3h8v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>',
   globe:
     '<circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/>',
   book: '<rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="10" r="4"/><path d="M8 10h8M12 6q3 4 0 8-3-4 0-8M9 18h6"/>',

@@ -1,0 +1,459 @@
+[hidden] {
+  display: none !important;
+}
+.services {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0 0 36px;
+}
+.services button {
+  border-radius: 12px;
+  border: 1px solid #dac9aa;
+  display: flex;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 14px 19px 14px 13px;
+  gap: 12px;
+  position: relative;
+  min-width: 0;
+}
+.services button:hover {
+  border-color: var(--red);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px #50340d14;
+}
+.service-daily {
+  background: #f7e6c7;
+}
+.services .service-lounge {
+  background: #e2efe7;
+  border-color: #bfd4cb;
+}
+.services .service-postcard {
+  background: #fae5d9;
+  border-color: #e7c9b9;
+}
+.services button > svg:first-child {
+  flex: none;
+  width: 23%;
+  max-width: 78px;
+}
+.services span {
+  display: grid;
+  gap: 5px;
+}
+.services strong {
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: 850;
+}
+.services em {
+  font-size: 13px;
+  font-weight: 500;
+  font-style: normal;
+  line-height: 1.5;
+}
+.services .arrow {
+  margin-left: auto;
+  transform: rotate(-35deg);
+  width: 18px;
+}
+.services-trip {
+  grid-template-columns: repeat(2, 1fr);
+  margin: 0 0 29px;
+}
+.result .actions {
+  margin-bottom: 24px;
+}
+.resultnav [data-do='keep'][aria-pressed='true'] {
+  color: #be381d;
+}
+[data-do='keep'][aria-pressed='true'] .ico {
+  fill: currentColor;
+}
+.stops article {
+  position: relative;
+}
+.stops article > button {
+  position: absolute;
+  right: 0;
+  top: -4px;
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 5px 7px;
+  color: #5a5f60;
+  border-radius: 6px;
+  gap: 5px;
+}
+.stops article > button:hover,
+.stops article > button[aria-pressed='true'] {
+  background: #ffe7cd;
+  color: #aa321b;
+}
+.edit-note {
+  margin-top: 12px;
+  display: flex;
+  font-size: 13px;
+  color: var(--dim);
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.edit-note button {
+  color: var(--red);
+}
+dialog.choose {
+  width: min(660px, 94vw);
+}
+.picker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px 11px;
+}
+.picker button {
+  display: grid;
+  gap: 5px;
+  font-size: 14px;
+  text-align: center;
+}
+.picker button:hover {
+  transform: translateY(-2px);
+}
+.picker .scenery {
+  width: 100%;
+  border-radius: 7px;
+  aspect-ratio: 1.75;
+}
+#live-qr {
+  width: 146px;
+  height: 146px;
+  margin: auto auto 17px;
+  box-shadow: 0 0 0 1px var(--line);
+  background: #fff;
+}
+#live-qr svg {
+  width: 100%;
+  height: 100%;
+}
+dialog.passport {
+  width: min(540px, 94vw);
+}
+.achievements,
+.keeps h3,
+.keeps li,
+.mail-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.achievements {
+  background: #f3e6c8;
+  font-size: 12px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 11px;
+  border-radius: 7px;
+  margin-bottom: 20px;
+}
+.achievements span:first-child {
+  color: #924014;
+  font-weight: 800;
+}
+.collection b i {
+  position: absolute;
+  border: 2px solid var(--light);
+  background: #ffcf61;
+  box-shadow: 0 1px 4px #402e3833;
+  color: #883a0c;
+  font: 700 16px var(--sans);
+  right: -1px;
+  top: -7px;
+  display: grid;
+  place-items: center;
+  height: 28px;
+  width: 28px;
+  border-radius: 50%;
+}
+.keeps h3 {
+  font-size: 17px;
+  letter-spacing: -0.03em;
+}
+.keeps {
+  border-top: 1px dashed #bdb198;
+  margin-top: 20px;
+  padding-top: 17px;
+}
+.keeps p {
+  margin: 7px 0 0;
+  font-size: 13px;
+  color: var(--dim);
+}
+.keeps ul {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.keeps li {
+  background: var(--light);
+  border: 1px solid var(--line);
+  padding: 7px;
+  border-radius: 8px;
+  gap: 0;
+  margin-bottom: 7px;
+}
+.keeps [data-reopen] {
+  flex: 1;
+  justify-content: flex-start;
+  text-align: left;
+  font-size: 15px;
+}
+.keeps span {
+  display: grid;
+  gap: 2px;
+}
+.keeps small {
+  font-size: 11px;
+  letter-spacing: 0;
+  font-family: var(--mono);
+}
+.keeps .scenery {
+  width: 66px;
+  border-radius: 5px;
+  flex: none;
+}
+.keeps .arrow {
+  margin-left: auto;
+}
+.keeps [data-forget] {
+  margin-left: 8px;
+  padding: 9px;
+  border-left: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--dim);
+}
+dialog.mail-editor {
+  width: min(1030px, 95vw);
+  padding: 24px 26px;
+}
+.mail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr);
+  align-items: center;
+  gap: 30px;
+  padding: 6px 0;
+}
+.mail-layout canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background-color: var(--light);
+  box-shadow:
+    0 5px 14px #5144281e,
+    0 0 0 1px #a38e674d;
+  transform: rotate(-1deg);
+}
+.mail-names {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 0 0 13px;
+}
+.mail-fields label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 750;
+  min-width: 0;
+}
+.mail-fields input,
+.mail-fields textarea {
+  background: var(--light);
+  border-radius: 7px;
+  border: 1px solid #c9c0af;
+  font:
+    500 16px/1.48 DM,
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  padding: 10px 12px;
+  width: 100%;
+  min-width: 0;
+}
+.mail-fields textarea {
+  resize: vertical;
+  min-height: 105px;
+  height: auto;
+}
+.mail-fields textarea:focus-visible,
+.mail-fields input:focus-visible {
+  outline: 2px solid #237584;
+  outline-offset: 2px;
+}
+.mail-tools {
+  justify-content: space-between;
+  font-size: 13px;
+  margin-top: 9px;
+}
+#mail-notice {
+  font-size: 13px;
+  color: var(--dim);
+  margin: 15px 0;
+}
+#mail-share {
+  margin: 12px auto 0;
+  display: flex;
+  font-size: 15px;
+}
+@media (max-width: 1050px) {
+  .services {
+    gap: 10px;
+  }
+  .services button {
+    padding: 12px 9px;
+    gap: 7px;
+  }
+  .services strong {
+    font-size: 16px;
+  }
+  .services em {
+    font-size: 12px;
+  }
+  .services-home .arrow {
+    display: none;
+  }
+}
+@media (max-width: 840px) {
+  .mail-layout {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+  dialog.mail-editor {
+    max-width: 530px;
+    padding: 17px 19px 16px;
+  }
+  .mail-layout canvas {
+    transform: none;
+    max-width: 380px;
+    margin: auto;
+  }
+  .mail-fields textarea {
+    min-height: 84px;
+    height: 84px;
+  }
+  .services span {
+    gap: 3px;
+  }
+}
+@media (max-width: 710px) {
+  .services {
+    gap: 8px;
+    margin-bottom: 26px;
+  }
+  .services button {
+    display: grid;
+    justify-content: center;
+    align-content: start;
+    justify-items: center;
+    padding: 8px 4px 10px;
+    text-align: center;
+    gap: 5px;
+  }
+  .services button > svg:first-child {
+    width: 51px;
+    height: 41px;
+  }
+  .services .arrow,
+  .services em {
+    display: none;
+  }
+  .services strong {
+    font-size: 14px;
+    letter-spacing: -0.025em;
+  }
+  .services-trip button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 5px;
+    gap: 7px;
+  }
+  .services-trip button > svg:first-child {
+    width: 35px;
+    height: 32px;
+  }
+  .services-trip {
+    margin-top: -10px;
+  }
+  .resultnav small {
+    letter-spacing: 0;
+  }
+  .resultnav button[data-do] {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .picker {
+    gap: 10px 7px;
+  }
+  .picker button {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  .picker .scenery {
+    aspect-ratio: 1.25;
+  }
+  .mail-fields input {
+    padding: 7px 9px;
+  }
+  .achievements {
+    gap: 4px;
+  }
+  .keeps small {
+    font-size: 10px;
+  }
+  .keeps .scenery {
+    width: 47px;
+  }
+  .keeps [data-forget] {
+    padding: 8px 4px;
+  }
+  .keeps .arrow {
+    display: none;
+  }
+}
+@media (max-width: 470px) {
+  :lang(en) .services strong {
+    font-size: 12px;
+  }
+  .resultnav small {
+    display: none;
+  }
+  .mail-layout {
+    gap: 13px;
+  }
+  #mail-notice {
+    margin: 11px 0;
+  }
+  .mail-names {
+    margin-bottom: 8px;
+  }
+}
+@media (max-width: 365px) {
+  .services strong {
+    font-size: 12px;
+  }
+  .services-trip button > svg:first-child {
+    width: 29px;
+  }
+  .collection b i {
+    width: 21px;
+    height: 21px;
+    font-size: 12px;
+  }
+  .keeps [data-reopen] {
+    font-size: 13px;
+  }
+  .keeps small {
+    font-size: 9px;
+  }
+}

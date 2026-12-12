@@ -1,4 +1,4 @@
-import { predict } from './router.js'
+import { predict, focusText } from './router.js'
 import { worlds, details } from './worlds.js'
 
 export function plan(text, model, seed, excluded = []) {
@@ -21,7 +21,9 @@ export function plan(text, model, seed, excluded = []) {
 
 export function manifest(trip, lang) {
   const { i, seed, seat, souvenir = i } = trip
-  const dst = details(i, lang, seed)
+  // The itinerary is editable without renumbering the flight, gate or seat.
+  const swap = trip.swap ?? 0
+  const dst = details(i, lang, seed ^ swap)
   const two = (n) => String(n).padStart(2, '0')
   const flight = 'OA' + (100 + ((seed >>> 4) % 900))
   const row = two(1 + ((seed >>> 12) % 32))
@@ -30,6 +32,7 @@ export function manifest(trip, lang) {
   const gift = details(souvenir, lang, seed).gift
   return {
     ...dst,
+    swap,
     flight,
     gate,
     row,
@@ -43,16 +46,31 @@ export function manifest(trip, lang) {
 }
 
 // Link payload deliberately excludes the text, its hash, and secondary themes.
-export function invitation({ i, seed }) {
-  return '#join/' + worlds[i].code + '/' + seed.toString(36)
+export function invitation({ i, seed, swap = 0 }) {
+  return '#join/' + worlds[i].code + '/' + seed.toString(36) + (swap ? '/' + swap : '')
 }
 export function readInvitation(hash) {
-  const m = /^#join\/([A-Z]{3})\/([0-9a-z]{1,7})$/.exec(hash)
+  const m = /^#join\/([A-Z]{3})\/([0-9a-z]{1,7})(?:\/([1-7]))?$/.exec(hash)
   if (!m) return null
   const i = worlds.findIndex((w) => w.code === m[1])
   const seed = parseInt(m[2], 36)
   if (i < 0 || seed > 0xffffffff || seed.toString(36) !== m[2]) return null
-  return { i, seed, seat: 'B' }
+  return { i, seed, seat: 'B', ...(m[3] ? { swap: Number(m[3]) } : {}) }
+}
+
+export function swapStop(trip, index) {
+  if (!Number.isInteger(index) || index < 0 || index > 2) throw new RangeError('Unknown stop')
+  return { ...trip, swap: (trip.swap ?? 0) ^ (1 << index) }
+}
+
+// Use the viewer's calendar date, even across daylight saving changes.
+// The step of five covers all nine destinations before repeating.
+export function dailyTrip(date = new Date()) {
+  const day = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000
+  const i = (((day * 5) % worlds.length) + worlds.length) % worlds.length
+  let seed = Math.imul(day ^ 0xa71f, 0x45d9f3b)
+  seed = Math.imul(seed ^ (seed >>> 16), 0x45d9f3b)
+  return { i, seed: (seed ^ (seed >>> 16)) >>> 0, seat: 'A', daily: true }
 }
 
 const dispatches = [
@@ -108,5 +126,6 @@ const dispatches = [
   ],
 ]
 export function radio(text, lang, destination) {
-  return dispatches.find(([r]) => r.test(text))?.[lang === 'zh' ? 1 : 2] || destination.radio
+  const focus = focusText(text)
+  return dispatches.find(([r]) => r.test(focus))?.[lang === 'zh' ? 1 : 2] || destination.radio
 }

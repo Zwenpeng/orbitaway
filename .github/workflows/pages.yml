@@ -30,6 +30,7 @@ jobs:
           trap 'kill "$server"' EXIT
           curl --retry 12 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4186/ > /dev/null
           npm run test:browser
+          npm run test:offline
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:

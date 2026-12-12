@@ -1,3 +1,5 @@
+@import './extras.css';
+@import './lounge.css';
 @font-face {
   font-family: DM;
   src: url(../fonts/dm-sans.woff2);

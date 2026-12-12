@@ -493,12 +493,25 @@ h2 {
   transform: rotate(-40deg);
 }
 footer {
+  flex-wrap: wrap;
+  gap: 12px;
   margin-top: 42px;
   padding: 21px 0 32px;
   border-top: 1px solid var(--line);
   color: var(--dim);
   font-size: 11px;
 }
+footer div {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+footer a {
+  color: var(--ink);
+  letter-spacing: 0;
+}
+footer a,
 footer button {
   font: 600 12px var(--sans);
 }

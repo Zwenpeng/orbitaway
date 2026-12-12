@@ -168,7 +168,9 @@ function render(scroll = true) {
   app.innerHTML =
     header() +
     (trip ? result() : counter()) +
-    `<footer><span>© ORBITAWAY &nbsp; ✦ &nbsp; ${t('虚构航班，仅供娱乐', 'FICTIONAL FLIGHTS ONLY')}</span><button data-do="about">${t('关于本次航行', 'About the flight')}</button></footer>`
+    `<footer><span>© ORBITAWAY &nbsp; ✦ &nbsp; ${t('虚构航班，仅供娱乐', 'FICTIONAL FLIGHTS ONLY')}</span>
+      <div><a href="${site}watch.html" target="_blank" rel="noopener noreferrer">▶ ${t('观看短片', 'Short film (中文)')} · 01:05</a>
+      <button data-do="about">${t('关于本次航行', 'About the flight')}</button></div></footer>`
   if (!trip) $('#worry').value = text
   else editItinerary(trip, false)
   if (scroll) window.scrollTo(0, 0)

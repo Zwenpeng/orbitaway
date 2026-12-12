@@ -3,7 +3,7 @@ import { train } from './train.mjs'
 
 const copy = (source, target = source) => cp(source, 'dist/' + target, { recursive: true })
 await mkdir('dist/fonts', { recursive: true })
-for (const path of ['index.html', 'assets', 'src', 'LICENSE', 'NOTICE.txt']) await copy(path)
+for (const path of ['index.html', 'watch.html', 'assets', 'src', 'LICENSE', 'NOTICE.txt']) await copy(path)
 for (const [family, weight] of [
   ['archivo-black', 400],
   ['space-mono', 700],

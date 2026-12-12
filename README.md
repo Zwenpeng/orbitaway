@@ -8,6 +8,8 @@ Tell a tiny travel agent about your day. Get a boarding pass for another planet 
 
 **[Get a boarding pass ↗](https://zwenpeng.github.io/orbitaway/?lang=en)** · **[中文体验](https://zwenpeng.github.io/orbitaway/?lang=zh)** · [中文说明](README.zh-CN.md) · [Offline HTML](https://github.com/Zwenpeng/orbitaway/releases/latest/download/OrbitAway.html)
 
+**[Watch the Chinese short film · 1:05](https://zwenpeng.github.io/orbitaway/watch.html)** · [Download the 1080p film](https://github.com/Zwenpeng/orbitaway/releases/download/v1.1.0/OrbitAway-zh.mp4) · [Claim seat 14B from the film](https://zwenpeng.github.io/orbitaway/?lang=en#join/ZZZ/qglc/2)
+
 [![A flight to Quilt Nebula, a one-minute break in time lapse, and a postcard home](docs/demo-en.gif)](https://zwenpeng.github.io/orbitaway/?lang=en)
 
 </div>

@@ -8,7 +8,9 @@
 
 **[立即登机 ↗](https://zwenpeng.github.io/orbitaway/?lang=zh)** · [领取一张被窝星云同行票](https://zwenpeng.github.io/orbitaway/?lang=zh#join/ZZZ/2e1d) · [下载单文件离线版](https://github.com/Zwenpeng/orbitaway/releases/latest/download/OrbitAway.html) · [English](README.md)
 
-[![飞到被窝星云，休息一分钟后写张明信片。动图加速展示计时过程。](docs/demo-zh.gif)](https://zwenpeng.github.io/orbitaway/?lang=zh)
+[![播放《向地球请个假》中文短片，时长 1 分 05 秒](assets/film-poster.jpg)](https://zwenpeng.github.io/orbitaway/watch.html)
+
+**[观看中文短片](https://zwenpeng.github.io/orbitaway/watch.html)** · [下载 1080p 原片](https://github.com/Zwenpeng/orbitaway/releases/download/v1.1.0/OrbitAway-zh.mp4) · [领取片中的 14B 邻座](https://zwenpeng.github.io/orbitaway/?lang=zh#join/ZZZ/qglc/2) · [查看操作动图](docs/demo-zh.gif)
 
 </div>
 

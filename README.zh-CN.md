@@ -4,13 +4,13 @@
 
 **向地球请个假。**
 
-写下一件烦心事，领一张星际登机牌。旁边的座位，留给你想带走的人。
+如果地球暂时容不下你的烦恼，那就为你创造一颗新的星球。
 
 **[立即登机 ↗](https://zwenpeng.github.io/orbitaway/?lang=zh)** · [领取一张被窝星云同行票](https://zwenpeng.github.io/orbitaway/?lang=zh#join/ZZZ/2e1d) · [下载单文件离线版](https://github.com/Zwenpeng/orbitaway/releases/latest/download/OrbitAway.html) · [English](README.md)
 
-[![播放《向地球请个假》中文短片，时长 1 分 05 秒](assets/film-poster.jpg)](https://zwenpeng.github.io/orbitaway/watch.html)
+[![第十九稿星 · 雪岛、纸飞机和灯塔](docs/studio-zh.jpg)](https://zwenpeng.github.io/orbitaway/?lang=zh)
 
-**[观看中文短片](https://zwenpeng.github.io/orbitaway/watch.html)** · [下载 1080p 原片](https://github.com/Zwenpeng/orbitaway/releases/download/v1.1.0/OrbitAway-zh.mp4) · [领取片中的 14B 邻座](https://zwenpeng.github.io/orbitaway/?lang=zh#join/ZZZ/qglc/2) · [查看操作动图](docs/demo-zh.gif)
+**[观看 V1.1 中文短片](https://zwenpeng.github.io/orbitaway/watch.html)** · [下载 1080p 原片](https://github.com/Zwenpeng/orbitaway/releases/download/v1.1.0/OrbitAway-zh.mp4) · [领取片中的 14B 邻座](https://zwenpeng.github.io/orbitaway/?lang=zh#join/ZZZ/qglc/2) · [查看操作动图](docs/demo-zh.gif)
 
 </div>
 
@@ -20,13 +20,22 @@
 >
 > **地球 → 准点落日星**　去沙滩上写下明天的待办，潮水负责点选“全部完成”。
 
+## 第一趟专属旅行
+
+选择「专属星球」，点「论文写不完」，再点「为我创造一颗星球」。在地球出境处把红笔借给书店的孩子，就能去第十九稿星。那里所有的修改意见只能写在雪上。
+
+- 点亮留白灯塔，打开环境声，给下午换一站。拆开平行宇宙来信，看看那支红笔后来去了哪儿。
+- 收藏星球和来信后，从星际护照重访。旧信保留寄出时的行程，换站、重访和下载都不调用模型。
+- 基础模式组合手写故事和四套程序绘制的风景。名字、规则与路线可能重复。专属星球的海报和明信片二维码回到首页。
+- 想给朋友留座时，选择「经典航线」。[查看 V2.0 验收记录](docs/v2.md) · [产品方案](00-请假宇宙技术与发展方案.md)
+
 ## 不想打字也能出发
 
 - **[今日盲航](https://zwenpeng.github.io/orbitaway/?lang=zh#daily)** 每个本地日期开一趟神秘航班。连续九天登机，刚好逛完九颗星球。
 - **[星际休息舱](https://zwenpeng.github.io/orbitaway/?lang=zh#lounge)** 可以选 1、3 或 5 分钟。每颗星球有不同的三步小活动，环境音按需开启。切到其他标签页仍会计时，关掉休息舱会结束本次休息。完成后护照上会亮起一枚金色星章。
-- **[写张明信片](https://zwenpeng.github.io/orbitaway/?lang=zh#postcard)** 选一颗星球，写下收件人、署名和留言，保存为 1200 × 900 的图片。支持系统分享的设备还可以直接分享图片。朋友扫描主票明信片上的二维码，就能领取同一趟航班的邻座。
+- **[写张明信片](https://zwenpeng.github.io/orbitaway/?lang=zh#postcard)** 选一颗星球，写下收件人、署名和留言，保存为 1200 × 900 的图片。支持系统分享的设备还可以直接分享图片。朋友扫描经典主票明信片上的二维码，就能领取同一趟航班的邻座。
 
-## 挑一趟航班
+## 挑一趟经典航班
 
 | 想暂时放下的事 | 目的地 | 当地玩法 |
 | --- | --- | --- |
@@ -52,9 +61,19 @@
 
 攻略从[双语故事库](src/worlds.js)中组合，每颗星球有八种行程。部分场景会触发[专属塔台回信](src/flight.js)。全程无需账号或 API Key。模型对反讽、冷门说法和复杂语境可能判断不准，可以点“换个星球”。
 
-网页只请求静态资源。烦心事原文保留在当前页面内存。护照只在本机保存星球印章、休息星章和主动收藏的票号与行程选项。浏览器禁用存储时，这些记录只在本次访问期间有效。清空护照会同时清除三类记录。
+公开网页和单文件只提供基础模式。原文默认只留在页面内存，经典护照使用 localStorage，主动保存的星球、行程、信件和游客档案使用 IndexedDB。点头像可备份、预览合并或删除本机数据。不同浏览器和站点的记录相互独立，禁用存储时可能仅当前页面有效。备份是明文 JSON，生成内容可能涉及个人细节，请先检查再分享。
 
 明信片的姓名和留言会印在图片上，关闭编辑器后不保存草稿。邀请链接和主票二维码包含目的地、票号及调整过的行程选项，看到的人可能猜到相关主题。同行票可以重复领取，B 座的二维码指向首页。所有航班均为虚构。
+
+## 使用 DeepSeek 或本地模型
+
+Windows 安装 Node.js 22 或更高版本后，双击 **OrbitAway.cmd** 即可启动。首次使用需下载依赖。也可以按下节命令启动。
+
+1. 点击头像旁的设置按钮进入「航行控制台」，默认选择 DeepSeek。
+2. 粘贴自己的 API Key，点「连接并读取模型」。可以沿用推荐项，也可以切换到列表中的其他模型。
+3. 返回首页出发。每次生成前都能核对内容，附带烦恼原文默认关闭。云端按个人账户计费，取消或失败也可能计费。断开后清除本机服务内存中的密钥。
+
+已运行 Ollama 的电脑可以直接选取本地模型。公开站与单文件版不接收密钥。[模型支持、额度与实测限制](docs/v2.md)。
 
 ## 本地启动
 

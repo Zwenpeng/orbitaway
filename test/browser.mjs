@@ -60,6 +60,7 @@ try {
     await page
       .locator('textarea')
       .fill((lang === 'zh' ? '快下班了，老板说再开个会' : 'Another meeting with my boss') + ' ' + marker)
+    await page.locator('[data-v="mode"][data-n="1"]').click()
     await page.locator('form .primary').click()
     assert.match(await page.locator('.codes').textContent(), /EOD/)
     await shot(lang + '-ticket')

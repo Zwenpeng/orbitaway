@@ -223,7 +223,7 @@ export function loungeClock(minutes, now = () => Date.now()) {
 }
 
 // Filtered noise with a very slow swell. No audio is created before a user gesture.
-function cabinSound(Audio, index, failed) {
+export function cabinSound(Audio, index, failed) {
   const ctx = new Audio()
   try {
     const source = ctx.createBufferSource()

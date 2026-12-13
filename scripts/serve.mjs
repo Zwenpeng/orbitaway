@@ -1,3 +1,5 @@
+import { spawn } from 'node:child_process'
+import { modelHandler } from '../server/models.mjs'
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { resolve, extname, sep } from 'node:path'
@@ -19,10 +21,12 @@ const types = {
 }
 const root = resolve('dist')
 const port = Number(process.env.PORT ?? 4186)
+const handle = modelHandler(port)
 createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost')
     const name = decodeURIComponent(url.pathname)
+    if (name.startsWith('/v1/')) return handle(req, res)
     const path = resolve(root, '.' + (name === '/' ? '/index.html' : name))
     if (!path.startsWith(root + sep)) throw Error()
     const data = await readFile(path)
@@ -31,8 +35,20 @@ createServer(async (req, res) => {
       'Cache-Control': 'no-cache',
       'X-Content-Type-Options': 'nosniff',
     })
-    res.end(data)
+    res.end(
+      path === resolve(root, 'index.html')
+        ? data.toString().replace('<head>', '<head><meta name="oa-gateway" content="local">')
+        : data,
+    )
   } catch {
     res.writeHead(404).end('Not found')
   }
-}).listen(port, '127.0.0.1', () => console.log('http://127.0.0.1:' + port))
+}).listen(port, '127.0.0.1', () => {
+  const url = 'http://127.0.0.1:' + port + '/?lang=zh'
+  console.log(url)
+  if (process.argv.includes('--open') && process.platform === 'win32') {
+    spawn('explorer.exe', [url], { stdio: 'ignore', windowsHide: true }).on('error', () =>
+      console.log('Open ' + url),
+    )
+  }
+})

@@ -1,3 +1,4 @@
+import { printScene } from './voyage/scene.js'
 import { art, site } from './assets.js'
 import { invitation } from './flight.js'
 import qrcode from './qrcode.mjs'
@@ -12,7 +13,8 @@ const sans = 'DM,"Noto Sans SC Variable",sans-serif'
 const handwriting = 'DM,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif'
 const segmenter =
   typeof Intl.Segmenter === 'function' && new Intl.Segmenter('en', { granularity: 'grapheme' })
-const graphemes = (s) => (segmenter ? Array.from(segmenter.segment(s), (g) => g.segment) : Array.from(s))
+const graphemes = (s) =>
+  segmenter ? Array.from(segmenter.segment(s), (g) => g.segment) : Array.from(s)
 
 function field(value, limit) {
   let text = ''
@@ -34,7 +36,11 @@ function wrap(c, value, width) {
       const word = /^[\p{Script=Latin}\d'’_-]+$/u.test(token)
       const parts = word && c.measureText(token).width <= width ? [token] : graphemes(token)
       for (const part of parts) {
-        if (line && !/^[，。、！？”）,.!?]$/.test(part) && c.measureText(line + part).width > width) {
+        if (
+          line &&
+          !/^[，。、！？”）,.!?]$/.test(part) &&
+          c.measureText(line + part).width > width
+        ) {
           lines.push(line.trimEnd())
           line = ''
         }
@@ -168,7 +174,7 @@ function postage(c, d, write) {
 
 function drawCode(c, d) {
   const qr = qrcode(0, 'M')
-  qr.addData(d.seat.endsWith('A') ? site + invitation(d) : site)
+  qr.addData(!d.world && d.seat.endsWith('A') ? site + invitation(d) : site)
   qr.make()
   const count = qr.getModuleCount()
   const scale = Math.floor(206 / (count + 8))
@@ -187,10 +193,12 @@ function drawCode(c, d) {
 
 export async function drawPostcard(canvas, d, lang, { to = '', from = '', message = '' } = {}) {
   const t = (zh, en) => (lang === 'zh' ? zh : en)
-  const first = d.seat.endsWith('A')
+  const first = !d.world && d.seat.endsWith('A')
   const action = first
     ? t('扫码坐我旁边', 'Scan to sit beside me')
-    : t('向地球请个假', 'Take a break from Earth')
+    : d.world
+      ? t('体验请假宇宙', 'Try OrbitAway')
+      : t('向地球请个假', 'Take a break from Earth')
   const heading = t('星际明信片', 'SPACE POST')
   const labels = d.name + d.tag + action + heading + '寄给来自'
   // Edits can arrive before the atlas or a font finishes loading.
@@ -211,7 +219,17 @@ export async function drawPostcard(canvas, d, lang, { to = '', from = '', messag
   canvas.width = 1200
   canvas.height = 900
   const c = canvas.getContext('2d')
-  const write = (s, x, y, size, font = sans, color = ink, align = 'left', max = 500, weight = 700) => {
+  const write = (
+    s,
+    x,
+    y,
+    size,
+    font = sans,
+    color = ink,
+    align = 'left',
+    max = 500,
+    weight = 700,
+  ) => {
     c.fillStyle = color
     c.font = weight + ' ' + size + 'px ' + font
     c.textAlign = align
@@ -222,17 +240,19 @@ export async function drawPostcard(canvas, d, lang, { to = '', from = '', messag
   const w = atlas.naturalWidth / 3
   const h = atlas.naturalHeight / 3
   const crop = ((h - 8) * 548) / 480
-  c.drawImage(
-    atlas,
-    (d.i % 3) * w + (w - crop) / 2,
-    Math.floor(d.i / 3) * h + 4,
-    crop,
-    h - 8,
-    48,
-    48,
-    548,
-    480,
-  )
+  if (d.world) c.drawImage(printScene(d), 240, 0, 776, 680, 48, 48, 548, 480)
+  else
+    c.drawImage(
+      atlas,
+      (d.i % 3) * w + (w - crop) / 2,
+      Math.floor(d.i / 3) * h + 4,
+      crop,
+      h - 8,
+      48,
+      48,
+      548,
+      480,
+    )
   c.fillStyle = d.color
   c.fillRect(48, 528, 548, 324)
   c.fillStyle = paper

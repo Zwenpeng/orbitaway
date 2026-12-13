@@ -24,7 +24,11 @@ const badges = {
 }
 export function services(t, home = false) {
   const items = [
-    ['daily', t('今日盲航', 'Flight of the day'), t('每天一趟，拆开才知道', 'A surprise every day')],
+    [
+      'daily',
+      t('今日盲航', 'Flight of the day'),
+      t('每天一趟，拆开才知道', 'A surprise every day'),
+    ],
     [
       'lounge',
       t('星际休息舱', 'Take a break'),
@@ -96,7 +100,7 @@ export function download(blob, name) {
 
 export function compose({ d, lang, t, show }) {
   const samples = [
-    mail[d.i][lang === 'zh' ? 0 : 1],
+    d.world ? d.gift : mail[d.i][lang === 'zh' ? 0 : 1],
     d.radio,
     t(
       '等你忙完，我们就出发。目的地是' + d.name + '，行李只带好奇心。',

@@ -1,0 +1,22 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+where node.exe >nul 2>nul || goto :needNode
+node -e "if(Number(process.versions.node.split('.')[0])<22)process.exit(1)" || goto :needNode
+if not exist "node_modules\playwright-core" (
+  call npm ci --ignore-scripts --cache "%~dp0output\npm-cache"
+  if errorlevel 1 goto :failed
+)
+set "PORT=4186"
+echo OrbitAway - keep this window open. Press Ctrl+C to stop.
+node scripts/serve.mjs --open
+if errorlevel 1 goto :failed
+exit /b
+:needNode
+echo Install Node.js 22 or newer from https://nodejs.org/
+pause
+exit /b 1
+:failed
+echo Cannot start. If already running, visit http://127.0.0.1:4186/?lang=zh
+pause
+exit /b 1

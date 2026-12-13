@@ -1,3 +1,5 @@
+import { details } from './voyage/world.js'
+import { studio } from './voyage/studio.js'
 import { art, site } from './assets.js'
 import model from './model.js'
 import { worlds } from './worlds.js'
@@ -14,7 +16,8 @@ const app = $('#app')
 const modal = $('#modal')
 const params = new URLSearchParams(location.search)
 let lang =
-  params.get('lang') === 'zh' || (params.get('lang') !== 'en' && navigator.language.startsWith('zh'))
+  params.get('lang') === 'zh' ||
+  (params.get('lang') !== 'en' && navigator.language.startsWith('zh'))
     ? 'zh'
     : 'en'
 const t = (zh, en) => (lang === 'zh' ? zh : en)
@@ -22,7 +25,9 @@ const wallet = passport()
 const saved = wallet.state
 
 function bookmarkText() {
-  return I('bookmark') + (wallet.has(trip) ? t('已收藏', 'Bookmarked') : t('收藏此票', 'Bookmark pass'))
+  return (
+    I('bookmark') + (wallet.has(trip) ? t('已收藏', 'Bookmarked') : t('收藏此票', 'Bookmark pass'))
+  )
 }
 
 function refreshCounts() {
@@ -64,14 +69,39 @@ function toast(message) {
   $('#toast').classList.add('visible')
   timeout = setTimeout(() => $('#toast').classList.remove('visible'), 3200)
 }
+const voyage = studio({
+  t,
+  locale: () => lang,
+  show,
+  modal,
+  wallet,
+  toast,
+  seed,
+  github,
+  refresh: refreshCounts,
+  passport: openPassport,
+  render,
+  current: () => trip,
+  home: () => {
+    text = ''
+    actions.home()
+  },
+  open: (next, revisit) => {
+    if (revisit) text = ''
+    modal.close()
+    clearHash()
+    trip = next
+    render()
+  },
+})
 function brand() {
-  return `<button class="brand" data-do="home" aria-label="OrbitAway · ${t('首页', 'Home')}"><img src="${art.logo}" alt=""><b>OrbitAway</b><span>请假宇宙</span></button>`
+  return `<button class="brand" data-do="home" aria-label="OrbitAway · ${t('首页', 'Home')}"><img src="${art.logo}" alt=""><b>${t('请假宇宙', 'OrbitAway')}</b><span>${t('OrbitAway', '请假宇宙')}</span></button>`
 }
 function header() {
   return `<header>${brand()}<nav>
   <button data-do="atlas" aria-label="${t('星球图鉴', 'Destinations')}">${I('planet')}<span>${t('星球图鉴', 'Destinations')}</span></button>
-  <button data-do="passport" aria-label="${t('旅行护照', 'Passport')}">${I('book')}<span>${t('旅行护照', 'Passport')}</span>${saved.stamps.length ? '<b>' + saved.stamps.length + '</b>' : ''}</button>
-  <i></i><button data-do="lang" aria-label="${t('Switch to English', '切换到中文')}">${I('globe')}${t('EN', '中文')}</button>
+  <button data-do="passport" aria-label="${t('星际护照', 'Passport')}">${I('book')}<span>${t('星际护照', 'Passport')}</span>${saved.stamps.length ? '<b>' + saved.stamps.length + '</b>' : ''}</button>
+  ${voyage.nav()}<i></i><button data-do="lang" aria-label="${t('Switch to English', '切换到中文')}">${I('globe')}${t('EN', '中文')}</button>
   <a href="${github}" target="_blank" rel="noopener noreferrer" aria-label="GitHub">${I('github')}</a>
   </nav></header>`
 }
@@ -89,17 +119,17 @@ function counter() {
         <svg class="loop" viewBox="0 0 150 100" aria-hidden="true">
         <path d="M4 91C42 99 98 47 61 38C35 32 35 91 98 49L119 33" stroke="currentColor" stroke-dasharray="5 6" stroke-width="2.2" fill="none" stroke-linecap="round"/>
         <g transform="translate(110,1) scale(1.5)" fill="currentColor">${I('plane').replace('<svg ', '<svg width="24" height="24" ')}</g></svg></h1>
-        <p class="subtitle">${t('写下一件烦心事，AI 送你一张飞往别处的登机牌。', 'Tell us what’s bothering you. Our little AI will book a flight to another planet.')}</p>
-        <form id="checkin">
-          <div class="entry"><textarea id="worry" aria-label="${t('你的烦心事', 'Your worry')}" maxlength="160" spellcheck="false" autocomplete="off" placeholder="${t('比如，快下班了，老板说再开个会……', 'My boss just scheduled another 5 pm meeting…')}"></textarea>
+        <p class="subtitle">${t('如果地球暂时容不下你的烦恼，那就为你创造一颗新的星球。', 'If your worries feel too big for Earth, let’s make you a planet of your own.')}</p>
+        <form id="checkin">${voyage.tabs()}
+          <div class="entry"><textarea id="worry" aria-label="${t('你的烦心事', 'Your worry')}" maxlength="160" spellcheck="false" autocomplete="off" placeholder="${t('今天发生了什么？说说看……', 'My boss just scheduled another 5 pm meeting…')}"></textarea>
           <div><button type="button" data-do="shuffle">${I('die')}${t('随机烦恼', 'Surprise me')}</button><small id="count">${text.length} / 160</small></div></div>
-          <div class="suggestions">${[0, 1, 2].map((i) => `<button type="button" data-sample="${i}">${tags[lang][i]}</button>`).join('')}</div>
-          <button class="primary" type="submit">${I('plane')}${t('签发我的登机牌', 'Get my boarding pass')}${I('arrow')}</button>
-          <div class="private">${I('lock')}${t('本地 AI 匹配，烦心事只留在此页', 'On-device AI. Your words stay on this page.')}</div>
+          <div class="suggestions">${[0, 2, 3].map((i) => `<button type="button" data-sample="${i}">${tags[lang][i]}</button>`).join('')}</div>
+          <button class="primary" type="submit">${I('plane')}${voyage.classic() ? t('签发我的登机牌', 'Get my boarding pass') : t('为我创造一颗星球', 'Create my planet')}${I('arrow')}</button>
+          <div class="private">${I('lock')}${t('默认本地生成，原文由你决定是否发送', 'Local by default. Sharing is optional.')}</div>
         </form>
       </section>
       <figure><div class="art"><img src="${art.cover}" alt="${t('一只猫宇航员坐在红色行李箱旁，仰望橙色星球。', 'A space cat and its red suitcase look out across a distant ocean.')}"></div>
-      <figcaption><span>${I('star')} ORBITAWAY &nbsp; / &nbsp; VOYAGE 01</span><span>EARTH &nbsp; → &nbsp; ∞</span></figcaption>
+      <figcaption><span>${I('star')} ORBITAWAY &nbsp; / &nbsp; VOYAGE 02</span><span>EARTH &nbsp; → &nbsp; ∞</span></figcaption>
       <div class="postmark">${seal()}</div></figure>
     </div>
     ${services(t, true)}
@@ -130,6 +160,7 @@ function pass(d) {
     </div><div class="stub">${seal('CLEARED • TO • LEAVE • EARTH •')}${bar(d.id)}<small>OA / ${d.id}</small></div></div>`
 }
 function result() {
+  if (trip.world) return voyage.page(trip)
   const d = manifest(trip, lang)
   const mode =
     trip.seat === 'B'
@@ -163,6 +194,7 @@ function result() {
   </main>`
 }
 function render(scroll = true) {
+  voyage.cleanup()
   document.documentElement.lang = t('zh-CN', 'en')
   document.title = t('请假宇宙 · OrbitAway — 向地球请个假', 'OrbitAway · Take a break from Earth')
   app.innerHTML =
@@ -172,6 +204,7 @@ function render(scroll = true) {
       <div><a href="${site}watch.html" target="_blank" rel="noopener noreferrer">▶ ${t('观看短片', 'Short film (中文)')} · 01:05</a>
       <button data-do="about">${t('关于本次航行', 'About the flight')}</button></div></footer>`
   if (!trip) $('#worry').value = text
+  else if (trip.world) voyage.draw()
   else editItinerary(trip, false)
   if (scroll) window.scrollTo(0, 0)
 }
@@ -204,7 +237,7 @@ function openPassport(preserve = false) {
     .join('')
   show(
     t('我的星际护照', 'My passport') + ' · ' + stamps.length + '/9',
-    `<div class="achievements"><span>★ ${t('休息星章', 'Rest stars')} ${stars.length}/9</span><span>${stars.length === 9 ? t('九星领航员', 'Star navigator') : t('完成一次休息，为星球点亮星章', 'Finish a break to light up a planet')}</span></div>
+    `${voyage.collection()}<div class="achievements"><span>★ ${t('休息星章', 'Rest stars')} ${stars.length}/9</span><span>${stars.length === 9 ? t('九星领航员', 'Star navigator') : t('完成一次休息，为星球点亮星章', 'Finish a break to light up a planet')}</span></div>
     <div class="collection">${worlds
       .map(
         (
@@ -264,7 +297,13 @@ function share() {
   })
   $('#share-url').value = url
   $('#share-copy').textContent = t(
-    '本人已向地球请假，正在' + d.name + '度假。' + d.tag + ' 给你留了 ' + d.neighbor + ' 座，一起走吗？',
+    '本人已向地球请假，正在' +
+      d.name +
+      '度假。' +
+      d.tag +
+      ' 给你留了 ' +
+      d.neighbor +
+      ' 座，一起走吗？',
     'Out of office, off Earth. I’m visiting ' +
       d.name +
       '. ' +
@@ -281,7 +320,9 @@ function launch() {
     return
   }
   used = []
-  issue(plan(text, model, seed()))
+  const next = plan(text, model, seed())
+  if (!voyage.classic()) return voyage.launch(next.i, text)
+  issue(next)
 }
 function editItinerary(updated, persist = true) {
   const kept = wallet.has(trip)
@@ -316,6 +357,7 @@ function activity(kind) {
     )
     return
   }
+  if (trip.world) return compose({ d: details(trip), lang: trip.locale, t, show })
   const d = manifest(trip, lang)
   if (kind === 'lounge') {
     openLounge({ d, lang, show, onComplete: () => wallet.rest(d.code) })
@@ -385,10 +427,11 @@ const actions = {
   clear() {
     show(
       t('清空护照？', 'Clear passport?'),
-      `<p>${t('这会清除本机护照的全部印章、休息星章和收藏的登机牌。', 'All stamps, rest stars and saved passes in this browser will be removed.')}</p><button class="primary" data-do="erase">${t('确认清空', 'Clear stamps')}</button>`,
+      `<p>${t('这会清除本机护照的全部星球、信件、印章、休息星章和收藏的登机牌。', 'All planets, letters, stamps, rest stars and saved passes in this browser will be removed.')}</p><button class="primary" data-do="erase">${t('确认清空', 'Clear stamps')}</button>`,
     )
   },
-  erase() {
+  async erase() {
+    await voyage.clear()
     wallet.clear()
     refreshCounts()
     openPassport()
@@ -444,7 +487,7 @@ const actions = {
     show(
       t('关于请假宇宙', 'About OrbitAway'),
       `<p>${t('这是一家虚构的星际旅行社。我们用 ' + model.rows + ' 条中英文短句训练了一个小型分类模型，在你的浏览器里匹配九颗星球，再从写好的故事中组合行程。没有明显线索时，塔台会派出惊喜航班。', 'A fictional travel agency. A small classifier trained on ' + model.rows + ' English and Chinese phrases picks a planet in your browser. Your trip combines written scenes. Weak signals get a mystery flight.')}</p>
-    <p>${t('烦心事原文不上传，不写入护照，也不会印在图片上。主票上的二维码可以领取同行票。护照仅在本机保留印章、休息星章和你主动收藏的票号与行程选项。明信片会印上你填写的内容，关闭后不保留草稿。同行票是虚构纪念品，可以重复领取。', 'Your words stay in page memory, off the network and off the poster. The main poster’s QR code issues a companion pass. Your passport stores stamps, rest stars and bookmarked ticket settings in this browser. Postcards print what you enter. Drafts are discarded on close. Companion passes are fictional and reusable.')}</p>
+    <p>${t('专属星球默认在本地组合故事和绘制场景。本机版可另选模型，逐次确认发送内容。护照保存在本浏览器，可在档案里备份。作品可能包含个人细节，请先预览。只有经典主票的二维码可以领取同行票。明信片会印上你填写的内容，关闭后不保留草稿。同行票是虚构纪念品，可以重复领取。', 'Personal planets use local stories and procedural art by default. Confirm each optional model request. Inspect your work for personal details. Classic passes can issue companion seats. Back up browser data from your profile. Postcards print what you enter. Drafts are discarded on close. Companion passes are fictional and reusable.')}</p>
     <a href="${github}" target="_blank" rel="noopener noreferrer">${I('github')} ${t('在 GitHub 查看源码', 'Explore on GitHub')} ${I('arrow')}</a>`,
     )
   },

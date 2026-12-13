@@ -18,6 +18,7 @@ try {
   await page.goto(pathToFileURL('output/OrbitAway.html').href)
   page.setDefaultTimeout(5000)
   await page.locator('textarea').fill('论文还有好多没写')
+  await page.locator('[data-v="mode"][data-n="1"]').click()
   await page.locator('form .primary').click()
   assert.match(await page.locator('.codes').textContent(), /TBD/)
   const pending = page.waitForEvent('download')

@@ -1,3 +1,4 @@
+import { printScene } from './voyage/scene.js'
 import { art, site } from './assets.js'
 import qrcode from './qrcode.mjs'
 import { invitation } from './flight.js'
@@ -56,7 +57,17 @@ export async function exportPass(d, lang) {
     c.fillStyle = color
     c.fillRect(x, y, w, h)
   }
-  const text = (str, x, y, sz, face = family, color = ink, align = 'left', max = 1000, weight = 700) => {
+  const text = (
+    str,
+    x,
+    y,
+    sz,
+    face = family,
+    color = ink,
+    align = 'left',
+    max = 1000,
+    weight = 700,
+  ) => {
     c.fillStyle = color
     c.font = weight + ' ' + sz + 'px ' + face
     c.textAlign = align
@@ -68,20 +79,30 @@ export async function exportPass(d, lang) {
   c.transform(1, 0, -0.12, 1, 0, 0)
   text('OrbitAway', 147, 77, 52, bold, ink, 'left', 440, 900)
   c.restore()
-  text(t('星际旅行  /  BOARDING PASS', 'INTERSTELLAR BOARDING PASS'), 1030, 70, 25, mono, ink, 'right')
+  text(
+    t('星际旅行  /  BOARDING PASS', 'INTERSTELLAR BOARDING PASS'),
+    1030,
+    70,
+    25,
+    mono,
+    ink,
+    'right',
+  )
   const sx = atlas.width / 3,
     sy = atlas.height / 3
-  c.drawImage(
-    atlas,
-    (d.i % 3) * sx + 5,
-    Math.floor(d.i / 3) * sy + 29,
-    sx - 10,
-    sy - 58,
-    44,
-    112,
-    992,
-    560,
-  )
+  if (d.world) c.drawImage(printScene(d), 44, 112, 992, 560)
+  else
+    c.drawImage(
+      atlas,
+      (d.i % 3) * sx + 5,
+      Math.floor(d.i / 3) * sy + 29,
+      sx - 10,
+      sy - 58,
+      44,
+      112,
+      992,
+      560,
+    )
   // Printed postmark crossing the bottom edge of the illustration.
   c.save()
   c.translate(911, 603)
@@ -149,7 +170,7 @@ export async function exportPass(d, lang) {
   text(t('返程纪念品', 'SOUVENIR'), 67, 1571, 24, mono, d.color)
   text(d.gift, 252, 1571, 28, family, ink, 'left', 751)
   const host = site
-  const first = d.seat.endsWith('A')
+  const first = !d.world && d.seat.endsWith('A')
   const qr = qrcode(0, 'M')
   qr.addData(first ? host + invitation(d) : host)
   qr.make()
@@ -166,7 +187,9 @@ export async function exportPass(d, lang) {
   text(
     first
       ? t('扫码领取邻座登机牌', 'Scan for the seat beside me')
-      : t('向地球请个假', 'Take a break from Earth'),
+      : d.world
+        ? t('体验请假宇宙', 'Try OrbitAway')
+        : t('向地球请个假', 'Take a break from Earth'),
     55,
     1682,
     37,

@@ -1,6 +1,6 @@
 {
   "name": "orbitaway",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "private": true,
   "description": "Take a break from Earth. A local AI travel agency for fictional planets.",
   "license": "MIT",
@@ -10,8 +10,8 @@
     "start": "node scripts/serve.mjs",
     "build": "node scripts/build.mjs",
     "test": "node --test test/*.test.mjs",
-    "test:browser": "node test/browser.mjs && node test/features.mjs",
-    "test:offline": "npm run offline && node test/offline.mjs"
+    "test:browser": "node test/browser.mjs && node test/features.mjs && node test/studio.mjs",
+    "test:offline": "npm run offline && node test/offline.mjs && node test/studio.mjs --offline"
   },
   "engines": {
     "node": ">=22"

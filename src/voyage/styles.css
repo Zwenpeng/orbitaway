@@ -1,0 +1,657 @@
+#app nav {
+  gap: clamp(13px, 1.8vw, 27px);
+}
+#vmodel {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+  width: 33px;
+  height: 33px;
+  border-radius: 50%;
+  background: #f1c05f;
+  border: 1px solid var(--ink);
+}
+.avatar svg {
+  width: 100%;
+  transform: translateY(2px);
+}
+.ava1 {
+  filter: hue-rotate(140deg);
+}
+.ava2 {
+  filter: hue-rotate(245deg);
+}
+.ava3 {
+  filter: grayscale(1);
+}
+#checkin .vtabs {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 10px;
+}
+.vtabs button {
+  font-size: 14px;
+  padding-bottom: 5px;
+  color: var(--dim);
+  border-bottom: 2px solid transparent;
+}
+.vtabs button[aria-pressed='true'] {
+  color: #bc381d;
+  border-color: currentColor;
+}
+.vform,
+.vmodal,
+.voyage,
+.shelf {
+  overflow-wrap: anywhere;
+}
+.vform {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.vform p,
+.shelf p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--dim);
+}
+.vform label {
+  font-size: 14px;
+  font-weight: 700;
+  display: block;
+}
+.vform label input:not([type='checkbox']),
+.vform select {
+  margin-top: 6px;
+  width: 100%;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--light);
+  color: inherit;
+  padding: 11px;
+}
+.vform label input[type='checkbox'] {
+  width: auto;
+  accent-color: var(--red);
+}
+.vform label small,
+.shelf small {
+  display: block;
+  margin-top: 5px;
+}
+.vform #notice:empty,
+.vform #warning:empty {
+  display: none;
+}
+#notice,
+#warning {
+  color: #973221;
+  font-weight: 700;
+}
+.vnote {
+  border-left: 3px solid var(--red);
+  background: #f0e8d5;
+  padding: 14px;
+  line-height: 1.7;
+  font-size: 14px;
+}
+.vnote code {
+  display: block;
+  font-size: 13px;
+  margin: 10px 0;
+}
+.vrow,
+.vtools,
+.vmoods,
+.avatars {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.avatars {
+  justify-content: start;
+}
+.avatars .avatar {
+  width: 53px;
+  height: 53px;
+  cursor: pointer;
+}
+.avatars label input[type='radio'] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+}
+.avatars input:checked + i,
+.avatars input:focus-visible + i {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+}
+.vlink,
+.vbtn,
+.vchoice {
+  font-size: 14px;
+  min-height: 36px;
+}
+.vbtn,
+.vchoice {
+  border: 1px solid #b5aa91;
+  border-radius: 9px;
+  padding: 10px 16px;
+  background: var(--light);
+}
+.vchoice {
+  padding: 16px;
+  text-align: left;
+  justify-content: space-between;
+  font-size: 16px;
+}
+.vchoice:hover,
+.vbtn:hover {
+  box-shadow: 0 3px 0 var(--ink);
+  border-color: var(--ink);
+  transform: translateY(-2px);
+}
+.vform .vmoods {
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+.vmoods button {
+  background: #eae2d2;
+  flex: 1;
+  font-size: 13px;
+  min-height: 40px;
+  border-radius: 20px;
+}
+.vmoods button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--light);
+}
+.officer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: radial-gradient(circle at 15% 100%, #40649a, transparent 50%), var(--ink);
+  border-radius: 14px;
+  padding: 22px 16px;
+  color: var(--light);
+  line-height: 1.6;
+  min-height: 130px;
+}
+.officer .cat {
+  width: 23%;
+  flex: none;
+  animation: floatCat 5s ease-in-out infinite;
+}
+.officer small {
+  display: block;
+  color: #ffcb76;
+  margin-bottom: 6px;
+  letter-spacing: 0.6px;
+}
+.blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blinkCat 5s infinite;
+}
+.loading .officer,
+.vmodal > .officer {
+  margin-bottom: 16px;
+}
+.shelf {
+  margin: 15px auto;
+  padding-bottom: 16px;
+  border-bottom: 1px dashed var(--line);
+}
+.shelf .vrow {
+  margin: 6px 0;
+  flex-wrap: nowrap;
+  text-align: left;
+}
+.shelf .vrow .vlink {
+  text-align: left;
+  min-width: 0;
+}
+.shelf .vrow .vlink:last-child {
+  flex: none;
+  font-size: 12px;
+}
+.orb {
+  display: block;
+  flex: none;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  background: linear-gradient(
+    155deg,
+    #ffdf93 12%,
+    var(--planet) 15% 42%,
+    #ffdd90 44% 50%,
+    var(--planet) 54%
+  );
+  box-shadow: inset -5px -5px 0 #17264733;
+}
+.airmail {
+  background:
+    linear-gradient(var(--light), var(--light)) padding-box,
+    repeating-linear-gradient(
+        -48deg,
+        #e75432 0 12px,
+        #fffdf5 12px 23px,
+        #294675 23px 35px,
+        #fffdf5 35px 46px
+      )
+      border-box;
+  border: 6px solid transparent;
+  padding: 24px;
+  border-radius: 6px;
+  box-shadow: 0 6px 22px #82672b16;
+}
+.airmail p {
+  line-height: 2.05;
+  font-size: 17px;
+  background: repeating-linear-gradient(
+    transparent 0 calc(2.05em - 1px),
+    #dfd6c2 calc(2.05em - 1px) 2.05em
+  );
+}
+.airmail strong {
+  display: block;
+  text-align: right;
+  color: var(--red);
+}
+.proof {
+  display: block;
+  margin: auto;
+  max-width: 100%;
+  max-height: 47dvh;
+}
+.voyage {
+  padding: 24px 0 44px;
+}
+.voyage .resultnav {
+  margin: 0 0 18px;
+  gap: 12px;
+}
+.voyage .resultnav small {
+  color: var(--dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.voyage .resultnav button {
+  flex: none;
+}
+.vista {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(330px, 1fr);
+  background: var(--light);
+  border: 1px solid #b6a989;
+  box-shadow:
+    0 8px 0 #e4dac2,
+    0 14px 32px #7b531015;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.window {
+  position: relative;
+  display: flex;
+  background: #1b3051;
+  margin: 12px;
+  border-radius: 9px;
+  overflow: hidden;
+  isolation: isolate;
+}
+.window canvas {
+  width: 100%;
+  align-self: center;
+  object-fit: cover;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.window:before {
+  content: '';
+  display: block;
+  width: 100%;
+  aspect-ratio: 1120/680;
+}
+.window:after {
+  content: '✧';
+  pointer-events: none;
+  position: absolute;
+  left: 19%;
+  top: 23%;
+  font-size: 24px;
+  color: white;
+  text-shadow: 0 0 12px #fff;
+  animation: floatCat 4s ease infinite;
+}
+.lights {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  display: flex;
+  gap: 9px;
+}
+button.vglass {
+  color: white;
+  background: #101e3edb;
+  border: 1px solid #fff8;
+  border-radius: 30px;
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+button.vglass[aria-pressed='true'],
+button.vglass:hover:not(:disabled) {
+  color: var(--ink);
+  background: #ffe5a5;
+}
+.vstub {
+  border-left: 2px dashed #d6cbb5;
+  padding: clamp(20px, 2.4vw, 36px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  position: relative;
+}
+.vstub .vrow {
+  position: relative;
+  min-height: 46px;
+}
+.vstub small {
+  font-size: 13px;
+}
+.entry-stamp {
+  position: absolute;
+  right: -6px;
+  top: -9px;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  border: 4px double currentColor;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  transform: rotate(14deg);
+  font-size: 13px;
+  font-weight: 900;
+  animation: stampIn 0.55s both;
+  opacity: 0.93;
+}
+.entry-stamp small {
+  font-size: 7px;
+  letter-spacing: 0.15px;
+  margin: 3px 0;
+}
+.voyage .vstub h1 {
+  margin: 8px 0 0;
+  color: var(--accent);
+  font-size: clamp(34px, 3.4vw, 52px);
+  line-height: 1.16;
+  letter-spacing: -0.04em;
+}
+.vstub p {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.65;
+}
+.vfacts {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  font-size: 12px;
+}
+.vfacts b {
+  display: block;
+  font: 700 22px var(--mono);
+}
+.vstub .primary {
+  font-size: 16px;
+  height: 52px;
+  width: 100%;
+  background: var(--accent);
+  padding: 8px 14px;
+}
+.guide {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 28px 0 36px;
+  font-weight: 650;
+  font-size: 15px;
+}
+.guide .cat {
+  width: 52px;
+  flex: none;
+}
+.vtools {
+  margin-left: auto;
+  gap: 18px;
+  font-size: 14px;
+  flex: none;
+}
+.voyage .stops article {
+  position: relative;
+}
+.voyage .stops .vlink {
+  position: absolute;
+  top: -8px;
+  right: 0;
+  font-size: 13px;
+}
+@keyframes blinkCat {
+  0%,
+  45%,
+  49%,
+  100% {
+    transform: scaleY(1);
+  }
+  47% {
+    transform: scaleY(0.05);
+  }
+}
+@keyframes floatCat {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes stampIn {
+  0% {
+    transform: rotate(24deg) scale(2);
+    opacity: 0;
+  }
+  54% {
+    transform: rotate(13deg) scale(0.91);
+    opacity: 0.85;
+  }
+}
+.still *,
+.still *:after {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .window:after,
+  .blink,
+  .entry-stamp,
+  .officer .cat {
+    animation: none;
+  }
+}
+@media (max-width: 1100px) {
+  #vmodel {
+    display: none;
+  }
+  .guide {
+    flex-wrap: wrap;
+  }
+  .vtools {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 16px;
+  }
+  #catline {
+    flex: 1;
+  }
+}
+@media (max-width: 900px) {
+  #app .brand span {
+    display: none;
+  }
+  .vista {
+    grid-template-columns: 1fr;
+  }
+  .vstub {
+    border-left: 0;
+    border-top: 2px dashed var(--line);
+    gap: 10px;
+  }
+  .vstub .vrow {
+    min-height: 30px;
+  }
+  .vstub .entry-stamp {
+    top: -13px;
+    width: 65px;
+    height: 65px;
+  }
+  .voyage .vstub h1 {
+    margin-right: 54px;
+  }
+  .vtools {
+    gap: 8px 17px;
+  }
+}
+@media (max-width: 710px) {
+  #app nav a {
+    display: none;
+  }
+  #app nav {
+    gap: 13px;
+  }
+  .voyage {
+    padding-top: 13px;
+  }
+  .voyage .resultnav {
+    margin-bottom: 9px;
+  }
+  .voyage .resultnav small {
+    font-size: 10px;
+    letter-spacing: 0.1px;
+  }
+  .window {
+    margin: 7px;
+  }
+  .lights {
+    left: 8px;
+    bottom: 8px;
+  }
+  .lights button {
+    font-size: 12px;
+    padding: 0 10px;
+    min-height: 34px;
+  }
+  .guide {
+    margin: 20px auto;
+    gap: 10px;
+  }
+  .vtools {
+    justify-content: space-between;
+    gap: 4px 9px;
+  }
+  .vtools button {
+    font-size: 12px;
+  }
+  .vtools svg {
+    display: none;
+  }
+  .vstub .primary {
+    height: 46px;
+  }
+  .vstub p {
+    font-size: 14px;
+  }
+  .vstub small {
+    font-size: 11px;
+  }
+  .vstub .entry-stamp small {
+    font-size: 6px;
+  }
+  .airmail {
+    padding: 15px;
+  }
+  .officer {
+    gap: 10px;
+    padding: 14px 12px;
+  }
+  .officer small {
+    font-size: 10px;
+  }
+}
+@media (max-width: 385px) {
+  #app nav {
+    gap: 9px;
+  }
+  #app .brand b {
+    font-size: 17px;
+  }
+  #app .brand img {
+    width: 31px;
+  }
+  #app .avatar {
+    width: 27px;
+    height: 27px;
+  }
+  .vstub {
+    padding: 14px;
+  }
+  .vstub .vrow {
+    min-height: 36px;
+  }
+  .vstub .entry-stamp {
+    top: -5px;
+  }
+}
+
+.vstub .primary {
+  position: relative;
+}
+.vstub .primary .arrow {
+  position: static;
+}
+.vstub .primary {
+  gap: 12px;
+}
+.vmodal .vform input[hidden] {
+  display: none;
+}
+.vform details {
+  font-size: 14px;
+}
+.vform summary {
+  cursor: pointer;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+#letter-text {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  height: 35dvh;
+  background: var(--light);
+  padding: 14px;
+  overflow: auto;
+}

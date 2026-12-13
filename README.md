@@ -4,13 +4,15 @@
 
 **Take a break from Earth.**
 
-Tell a tiny travel agent about your day. Get a boarding pass for another planet and save the next seat for a friend.
+Turn a worry into a little illustrated planet. Meet a cat at customs, change your itinerary and open a letter from another life.
 
 **[Get a boarding pass ↗](https://zwenpeng.github.io/orbitaway/?lang=en)** · **[中文体验](https://zwenpeng.github.io/orbitaway/?lang=zh)** · [中文说明](README.zh-CN.md) · [Offline HTML](https://github.com/Zwenpeng/orbitaway/releases/latest/download/OrbitAway.html)
 
-**[Watch the Chinese short film · 1:05](https://zwenpeng.github.io/orbitaway/watch.html)** · [Download the 1080p film](https://github.com/Zwenpeng/orbitaway/releases/download/v1.1.0/OrbitAway-zh.mp4) · [Claim seat 14B from the film](https://zwenpeng.github.io/orbitaway/?lang=en#join/ZZZ/qglc/2)
+[![Draft Nineteen, the paper-plane islands and your passport](docs/studio-en.jpg)](https://zwenpeng.github.io/orbitaway/?lang=en)
 
-[![A flight to Quilt Nebula, a one-minute break in time lapse, and a postcard home](docs/demo-en.gif)](https://zwenpeng.github.io/orbitaway/?lang=en)
+**[Watch the v1.1 Chinese short film · 1:05](https://zwenpeng.github.io/orbitaway/watch.html)** · [Download the 1080p film](https://github.com/Zwenpeng/orbitaway/releases/download/v1.1.0/OrbitAway-zh.mp4) · [Claim seat 14B from the film](https://zwenpeng.github.io/orbitaway/?lang=en#join/ZZZ/qglc/2)
+
+[Classic routes in action](docs/demo-en.gif) · [DeepSeek & Ollama](#ai) · [V2 verification notes](docs/v2.md)
 
 </div>
 
@@ -20,6 +22,12 @@ Tell a tiny travel agent about your day. Get a boarding pass for another planet 
 >
 > **EAR → EOD** · Sundown Bay. Write tomorrow’s list in the sand. The tide will check everything off.
 
+## Try the new studio
+
+Choose **My planet → Thesis due → Create my planet**. Leave your red pen at customs and watch the lighthouse on Draft Nineteen. Swap the afternoon stop before you open your mail. The letter remembers your choice. Save the planet and letter to reopen both without calling a model.
+
+On-device mode combines original stories and seeded Canvas scenery in four environments. Names, colors and itineraries can repeat. Personal posters and postcards link back to the homepage. Choose **Classic routes** to invite a seatmate.
+
 ## Three ways to leave Earth
 
 - **[Flight of the day](https://zwenpeng.github.io/orbitaway/?lang=en#daily)** gives everyone on the same calendar date the same flight. Nine consecutive days cover all nine planets.
@@ -28,7 +36,7 @@ Tell a tiny travel agent about your day. Get a boarding pass for another planet 
 
 ## Bring a friend
 
-1. Write a worry in English or Chinese, or pick a flight from the departures board.
+1. Select **Classic routes**. Write a worry in English or Chinese, or pick a flight from the departures board.
 2. Swap individual stops without changing your seat. Save a **1080 × 1840** illustrated PNG with your boarding pass, three stops, a local law and a souvenir.
 3. Send the picture or the invitation link. A friend can scan the QR code and take seat B on the same flight. [Try a companion pass for Quilt Nebula](https://zwenpeng.github.io/orbitaway/?lang=en#join/ZZZ/2e1d).
 4. Bookmark the ticket to reopen your exact pass from the passport. Edits update the bookmark. Earlier invitations keep their original choices, so share a new link after editing.
@@ -39,9 +47,17 @@ Tell a tiny travel agent about your day. Get a boarding pass for another planet 
 
 [808 short examples](models/examples.mjs) teach a small multinomial logistic regression classifier which of nine routes to suggest. [Training](scripts/train.mjs) runs during the build. [Inference](src/router.js) uses sparse word and character features on your device. A second theme can change your souvenir. Weak signals trigger a mystery flight.
 
-[Travel stories](src/worlds.js) are written in advance. A ticket ID selects the initial stops and a few phrases trigger [special replies](src/flight.js). There is no LLM call, account, analytics script or API key. The model can miss irony, slang and mixed feelings. These are fictional trips for fun.
+[Travel stories](src/worlds.js) are written in advance. A ticket ID selects the initial stops and a few phrases trigger [special replies](src/flight.js). The public demo and offline file work without an account, analytics or API key. The model can miss irony, slang and mixed feelings. These are fictional trips for fun.
 
-Your worry stays in page memory. The host serves static files. Local storage holds visited planets, rest stars and ticket settings you bookmark. If storage is blocked these last only for this session. Clearing the passport removes all three.
+By default, check-in text stays in memory. Classic tickets use localStorage. IndexedDB holds your profile, saved planets, route changes and selected mail. Use the avatar for a plain JSON backup, preview and merge, or local deletion. Browser profiles and origins are separate. Storage failures may leave only the current session. Check generated stories and backups for private details before sharing.
+
+<a id="ai"></a>
+
+## Optional text models
+
+Run the local app below, or double-click **OrbitAway.cmd** on Windows with Node.js 22+. Click the sliders next to the avatar. Pick DeepSeek, paste a personal key and connect. Select a model from the live list or keep the default. Choose Ollama to use an installed local model. The public site and single file never ask for keys.
+
+Review each request before sending it. Sending the original worry is optional and off by default. Cloud calls may incur charges, including failed or cancelled requests. Keys stay in the loopback service’s memory until disconnected, timed out or stopped. [Setup, experimental providers and known limitations](docs/v2.md).
 
 Names and notes on a postcard are visible on the image. Drafts are discarded on close. Invitations carry the destination, ticket ID and optional stop choices after `#`. Anyone with an invitation can infer the travel theme and claim the same fictional seat. The QR on seat B’s card opens the homepage.
 

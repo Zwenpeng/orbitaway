@@ -1,3 +1,4 @@
+import { station } from '../server/station.mjs'
 import { spawn } from 'node:child_process'
 import { modelHandler } from '../server/models.mjs'
 import { createServer } from 'node:http'
@@ -21,23 +22,44 @@ const types = {
 }
 const root = resolve('dist')
 const port = Number(process.env.PORT ?? 4186)
-const handle = modelHandler(port)
+const external = process.env.ORBITAWAY_ORIGIN || ''
+if (external && (!external.startsWith('https://') || new URL(external).origin !== external))
+  throw Error('An HTTPS origin without a trailing slash is required')
+const serveStation = station(port, external)
+const handle = external ? null : modelHandler(port)
 createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost')
     const name = decodeURIComponent(url.pathname)
-    if (name.startsWith('/v1/')) return handle(req, res)
+    if (name.startsWith('/station/')) return serveStation(req, res)
+    if (name === '/oauth/github') {
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'Referrer-Policy': 'no-referrer',
+        'Content-Security-Policy': "default-src 'self'; frame-ancestors 'none'",
+      })
+      return res.end('<script src="/src/duo/callback.js"></script>')
+    }
+    if (handle && name.startsWith('/v1/')) return handle(req, res)
     const path = resolve(root, '.' + (name === '/' ? '/index.html' : name))
     if (!path.startsWith(root + sep)) throw Error()
     const data = await readFile(path)
     res.writeHead(200, {
       'Content-Type': types[extname(path)] || 'application/octet-stream',
       'Cache-Control': 'no-cache',
+      'X-Frame-Options': 'DENY',
       'X-Content-Type-Options': 'nosniff',
     })
     res.end(
       path === resolve(root, 'index.html')
-        ? data.toString().replace('<head>', '<head><meta name="oa-gateway" content="local">')
+        ? data
+            .toString()
+            .replace(
+              '<head>',
+              '<head><meta name="oa-station" content="2.5">' +
+                (external ? '' : '<meta name="oa-gateway" content="local">'),
+            )
         : data,
     )
   } catch {

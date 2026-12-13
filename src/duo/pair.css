@@ -1,0 +1,473 @@
+button.duo-banner {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  text-align: left;
+  background: linear-gradient(107deg, #132446 20%, #263960 65%, #273254);
+  padding: 18px 32px;
+  border-radius: 15px;
+  color: #fff7dd;
+  gap: 24px;
+  overflow: hidden;
+  margin: 0 0 20px;
+  box-shadow: 0 4px 0 #d4c9ac;
+}
+.duo-banner:before,
+.duo-banner:after {
+  position: absolute;
+  content: '';
+  pointer-events: none;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(circle at 34% 26%, #ffdb95 1px, transparent 2px),
+    radial-gradient(circle at 70% 84%, #fff9 1px, transparent 2px),
+    radial-gradient(circle at 8% 65%, #fff9 1px, transparent 2px);
+  background-size: 188px 90px;
+}
+.duo-banner:after {
+  inset: auto -7% -108px auto;
+  height: 157px;
+  width: 50%;
+  border: 1px solid #f9c99766;
+  background: none;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 8px #ffdea00c,
+    0 0 0 24px #ffdea00b,
+    0 0 0 50px #ffdea00a;
+  transform: rotate(-11deg);
+}
+button.duo-banner:hover:not(:disabled) {
+  color: #fff8de;
+  transform: translateY(-2px);
+}
+.duo-banner b,
+.duo-banner small {
+  display: block;
+}
+.duo-banner b {
+  font-weight: 900;
+  font-size: 24px;
+  letter-spacing: 0.02em;
+}
+.duo-banner small {
+  color: #ffc574;
+  font-size: 10px;
+  letter-spacing: 1.8px;
+}
+.duo-banner em {
+  font-style: normal;
+  font-size: 15px;
+  font-weight: 500;
+  border-left: 1px solid #fff3;
+  padding-left: 26px;
+}
+.duo-banner strong,
+.pair-ribbon button {
+  margin-left: auto;
+  font-size: 15px;
+  background: #ffdc92;
+  color: var(--ink);
+  border-radius: 99px;
+  padding: 12px 20px;
+  white-space: nowrap;
+}
+.orbit-emblem {
+  position: relative;
+  display: block;
+  width: 85px;
+  height: 54px;
+  flex: none;
+}
+.orbit-emblem i {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border-radius: 100%;
+  bottom: 0;
+  left: 5px;
+  background: repeating-linear-gradient(150deg, #f56036 0 6px, #ffa266 7px 9px, #fd7041 10px 14px);
+  box-shadow: inset -6px -5px 0 #a82d3066;
+}
+.orbit-emblem i:last-child {
+  width: 28px;
+  height: 28px;
+  left: 53px;
+  top: 0;
+  background: #78cfca;
+  box-shadow: inset -4px -4px 0 #31858d;
+}
+.orbit-emblem:after {
+  content: '';
+  position: absolute;
+  inset: 13px -5px 10px -7px;
+  border: 2px solid #ffd799;
+  border-top-color: transparent;
+  border-radius: 50%;
+  transform: rotate(-23deg);
+}
+dialog.duo-dialog {
+  width: min(490px, 94vw);
+  padding: 24px;
+  overflow-wrap: anywhere;
+}
+dialog.panoramic {
+  width: min(870px, 94vw);
+}
+.duo-body {
+  display: grid;
+  gap: 24px;
+}
+.panoramic .duo-body {
+  grid-template-columns: 1.05fr 1fr;
+}
+.duo-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  justify-content: center;
+  min-width: 0;
+}
+.duo-view {
+  position: relative;
+  min-height: 300px;
+  overflow: hidden;
+  border: 6px solid var(--light);
+  border-radius: 11px;
+  box-shadow: 0 1px 5px #3e260b33;
+  background: #122444;
+}
+.duo-view canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.duo-view small {
+  position: absolute;
+  left: 15px;
+  top: 15px;
+  border: 1px solid #fff9;
+  background: #132443aa;
+  color: #fff6d9;
+  border-radius: 6px;
+  padding: 5px 8px;
+}
+.duo-content small {
+  color: #ad3a23;
+  letter-spacing: 1.2px;
+}
+.duo-content h3 {
+  font: 900 clamp(23px, 2vw, 28px) / 1.25 var(--heavy);
+  letter-spacing: -0.02em;
+}
+.duo-content p {
+  line-height: 1.6;
+  font-size: 14px;
+  margin: 0;
+  color: var(--dim);
+}
+.duo-content label {
+  font-size: 14px;
+}
+.duo-content input[type='checkbox'] {
+  width: auto;
+  accent-color: var(--red);
+}
+.duo-content .primary {
+  width: 100%;
+  min-height: 46px;
+  margin: 0;
+  padding: 8px;
+}
+.duo-content .mini {
+  font-size: 14px;
+  min-height: 30px;
+}
+.duo-content .duo-choice,
+.duo-options button {
+  padding: 12px 8px;
+  border-radius: 9px;
+  border: 1px solid #c8bea9;
+  background: #fffbef;
+  font-size: 15px;
+}
+.duo-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.duo-content .duo-options .chosen,
+.duo-content .duo-choice:hover:not(:disabled) {
+  color: var(--light);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.duo-options .chosen:before {
+  content: '✦';
+  color: #ffca77;
+}
+.duo-content .pairline {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  background: #ece6d6;
+  border-radius: 7px;
+  padding: 12px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.pairline b {
+  background: #c73b20;
+  color: white;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  font: 700 14px var(--mono);
+}
+.pairline b:last-of-type {
+  background: #11686e;
+}
+.pairline i {
+  font-style: normal;
+  color: #b08651;
+  margin: auto;
+}
+.duo-share {
+  display: grid;
+  grid-template-columns: 124px 1fr;
+  align-items: center;
+  gap: 15px;
+}
+.duo-share > div {
+  min-width: 0;
+}
+.duo-share svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.duo-share button {
+  margin-top: 8px;
+  width: 100%;
+}
+.duo-proof {
+  display: block;
+  width: 100%;
+  max-height: 50dvh;
+  object-fit: contain;
+}
+#duo-message:empty {
+  display: none;
+}
+#duo-message {
+  color: #99351d;
+  font-size: 14px;
+  font-weight: 700;
+}
+.pair-ribbon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 20px;
+  border-bottom: 1px dashed #b7a885;
+  padding: 0 0 12px;
+  font-size: 15px;
+  font-weight: 700;
+}
+@media (max-width: 810px) {
+  .duo-banner em {
+    display: none;
+  }
+  .panoramic .duo-body {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .duo-view {
+    min-height: 0;
+    aspect-ratio: 1.85;
+  }
+  .duo-view canvas {
+    object-position: center bottom;
+  }
+  dialog.panoramic {
+    width: min(488px, 94vw);
+  }
+}
+@media (max-width: 710px) {
+  button.duo-banner {
+    gap: 10px;
+    padding: 14px 10px;
+    margin-bottom: 14px;
+  }
+  .duo-banner strong,
+  .pair-ribbon button {
+    font-size: 13px;
+    padding: 9px 11px;
+  }
+  .duo-banner small {
+    font-size: 8px;
+    letter-spacing: 0.4px;
+  }
+  .duo-banner b {
+    font-size: 18px;
+  }
+  .orbit-emblem {
+    transform: scale(0.67);
+    margin: -4px -12px;
+  }
+  .pair-ribbon {
+    font-size: 13px;
+  }
+  .duo-content .pairline {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .duo-share {
+    grid-template-columns: 105px 1fr;
+    gap: 10px;
+  }
+  dialog.duo-dialog {
+    padding: 16px;
+  }
+  .duo-view small {
+    font-size: 9px;
+    top: 6px;
+    left: 6px;
+  }
+  .duo-content .duo-options button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 360px) {
+  .duo-banner .orbit-emblem {
+    display: none;
+  }
+}
+.duo-dialog .primary:hover:not(:disabled),
+.duo-dialog button:active,
+.vault .primary:hover:not(:disabled) {
+  transform: none;
+}
+.vault-card,
+.vform button.account-entry {
+  background:
+    radial-gradient(
+      circle at 94% 20%,
+      #e98846 0 15px,
+      #203960 16px 22px,
+      #ffce86 23px 24px,
+      transparent 25px
+    ),
+    linear-gradient(125deg, #142746, #32536d);
+  color: #fff5dd;
+  padding: 20px;
+  border-radius: 12px;
+}
+.vform button.account-entry {
+  padding: 16px 48px 16px 16px;
+  justify-content: flex-start;
+  text-align: left;
+}
+.vform button.account-entry:hover:not(:disabled) {
+  color: #ffcb84;
+}
+.vault-card h3 {
+  font-size: 23px;
+  font-weight: 900;
+  max-width: 85%;
+  margin: 6px 0;
+}
+.vault-card small {
+  color: #ffcb84;
+}
+.vault-card p {
+  color: #fff8df;
+  max-width: 93%;
+}
+#vault-status {
+  color: #a32a1a;
+  font-size: 14px;
+  font-weight: 700;
+}
+#vault-status:empty {
+  display: none;
+}
+.vault .vrow {
+  gap: 6px;
+}
+.vault .vbtn {
+  padding: 9px 13px;
+}
+.vault details {
+  overflow-wrap: anywhere;
+}
+.vault .vform label input[type='checkbox'] {
+  width: auto;
+}
+.duo-content a.duo-choice {
+  background: var(--ink);
+  color: var(--light);
+}
+.duo-content a.duo-choice:hover {
+  color: #ffdb93;
+}
+.duo-ai summary {
+  font-size: 14px;
+  font-weight: 700;
+  color: #a8351b;
+  cursor: pointer;
+}
+.duo-ai input {
+  margin-top: 8px;
+}
+.duo-ai button {
+  margin-top: 6px;
+}
+.duo-body:has(.duo-ai[open]) .duo-view {
+  min-height: 230px;
+  max-height: 420px;
+  align-self: center;
+  width: 100%;
+  aspect-ratio: 1.2;
+}
+.duo-view canvas {
+  object-position: center bottom;
+}
+#checkin .vtabs .quick-duo {
+  margin-left: auto;
+  font-size: 13px;
+  color: #235967;
+  gap: 5px;
+  white-space: nowrap;
+}
+#checkin .vtabs {
+  gap: 14px;
+  flex-wrap: wrap;
+}
+@media (max-width: 375px) {
+  #checkin .vtabs button,
+  #checkin .vtabs .quick-duo {
+    font-size: 12px;
+  }
+  #checkin .vtabs {
+    gap: 9px;
+  }
+}
+.pair-ribbon {
+  flex-wrap: wrap;
+}
+.pair-ribbon button.mini {
+  background: none;
+  text-decoration: underline;
+}
+.pair-ribbon button.mini + button {
+  margin-left: 0;
+}

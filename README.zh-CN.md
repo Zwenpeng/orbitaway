@@ -6,7 +6,7 @@
 
 如果地球暂时容不下你的烦恼，那就为你创造一颗新的星球。
 
-**[立即登机 ↗](https://zwenpeng.github.io/orbitaway/?lang=zh)** · [领取一张被窝星云同行票](https://zwenpeng.github.io/orbitaway/?lang=zh#join/ZZZ/2e1d) · [下载单文件离线版](https://github.com/Zwenpeng/orbitaway/releases/latest/download/OrbitAway.html) · [English](README.md)
+**[双人一起造星 ↗](https://zwenpeng.github.io/orbitaway/?lang=zh#together)** · **[立即登机 ↗](https://zwenpeng.github.io/orbitaway/?lang=zh)** · [领取一张被窝星云同行票](https://zwenpeng.github.io/orbitaway/?lang=zh#join/ZZZ/2e1d) · [下载单文件离线版](https://github.com/Zwenpeng/orbitaway/releases/latest/download/OrbitAway.html) · [English](README.md)
 
 [![第十九稿星 · 雪岛、纸飞机和灯塔](docs/studio-zh.jpg)](https://zwenpeng.github.io/orbitaway/?lang=zh)
 
@@ -19,6 +19,16 @@
 > 一只鹦鹉会替你参会。它只会说一句“今天先到这儿”。
 >
 > **地球 → 准点落日星**　去沙滩上写下明天的待办，潮水负责点选“全部完成”。
+
+## 2.5 · 你选风景，朋友带来一个心愿
+
+[![双人航线实测画面](docs/duo-zh.jpg)](https://zwenpeng.github.io/orbitaway/?lang=zh#together)
+
+**异地朋友**　A 选风景发邀请，B 选心愿发回执，A 确认后发回最终登机牌。每人固定使用自己的浏览器，24 小时内完成。两人拿到相邻座位、共同的地标和方形合照。私人来信各自保存。
+
+**坐在一起**　选「两人同屏选座」，也能断网游玩。还可以请本机 AI 根据一句话推荐风景或心愿，原文不会进入邀请。
+
+**本机与自部署**　可体验实时房间和独立账号空间，按类别手动同步。回环地址只能在同一电脑使用。公开页无需登录，通过互传链接共创。自部署邮箱与 GitHub 登录需要另行配置，仍在试验阶段。[查看操作步骤、服务配置和验收范围](docs/v2.5.md)。
 
 ## 第一趟专属旅行
 
@@ -67,7 +77,7 @@
 
 ## 使用 DeepSeek 或本地模型
 
-Windows 安装 Node.js 22 或更高版本后，双击 **OrbitAway.cmd** 即可启动。首次使用需下载依赖。也可以按下节命令启动。
+Windows 安装 Node.js 22.13 或更高版本后，双击 **OrbitAway.cmd** 即可启动。首次使用需下载依赖。也可以按下节命令启动。
 
 1. 点击头像旁的设置按钮进入「航行控制台」，默认选择 DeepSeek。
 2. 粘贴自己的 API Key，点「连接并读取模型」。可以沿用推荐项，也可以切换到列表中的其他模型。
@@ -77,7 +87,7 @@ Windows 安装 Node.js 22 或更高版本后，双击 **OrbitAway.cmd** 即可�
 
 ## 本地启动
 
-安装 Node.js 22 或更高版本，克隆仓库后运行以下命令。
+安装 Node.js 22.13 或更高版本，克隆仓库后运行以下命令。
 
 ```sh
 npm ci --ignore-scripts

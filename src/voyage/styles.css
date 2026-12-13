@@ -159,7 +159,6 @@
 .vbtn:hover {
   box-shadow: 0 3px 0 var(--ink);
   border-color: var(--ink);
-  transform: translateY(-2px);
 }
 .vform .vmoods {
   gap: 6px;

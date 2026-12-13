@@ -1,3 +1,5 @@
+import { clearInvites } from '../duo/relay.js'
+import { accountButton } from '../duo/vault.js'
 import { archive, inspectBackup } from './archive.js'
 import { escape as e, cat } from './ui.js'
 import { download } from '../desk.js'
@@ -53,6 +55,8 @@ export function profileDesk({
       `<div class="vform">
    <strong>${t('游客', 'Guest')}  /  OA-${p.id}</strong>
    <p>${state.persistent && wallet.state.persistent ? t('无需登录。仅保存在此浏览器，清理网站数据或换设备前请备份。', 'No login. Back up before switching devices or clearing browser data.') : warn()}</p>
+   <small>${state.trips.length} ${t('颗星球', 'planets')}　·　${state.trips.reduce((sum, x) => sum + x.letters.length, 0)} ${t('封信', 'letters')}　·　${wallet.state.tickets.length} ${t('张经典票', 'classic tickets')}</small>
+   ${accountButton(t)}
    <div class="avatars">${[0, 1, 2, 3].map((n) => `<label><input type="radio" aria-label="${t('头像', 'Avatar')} ${n + 1}" name="avatar" value="${n}" ${p.avatar === n ? 'checked' : ''}>${avatar(n)}</label>`).join('')}</div>
    <label>${t('昵称', 'Name')}<input maxlength="22" id="nickname" value="${e(p.name)}"></label>
    <label>${t('星系名称', 'Galaxy')}<input maxlength="28" id="galaxy" value="${e(p.galaxy)}"></label>
@@ -153,11 +157,15 @@ export function profileDesk({
       wipe() {
         show(
           t('清空本机旅行数据？', 'Clear local data?'),
-          `<p>${t('档案、星球、信件和经典护照都将被删除。已下载的备份仍会保留。', 'Deletes profile, planets, letters and classic passport. Downloads remain.')}</p>` +
+          `<p>${t('档案、星球、信件、经典护照和当前浏览器的双人链接记录都将被删除。已下载的备份仍会保留。', 'Deletes profile, planets, letters, link history and classic passport. Downloads remain.')}</p>` +
             b('reset', t('确认清空', 'Confirm deletion'), 'primary'),
         )
       },
       async reset() {
+        try {
+          sessionStorage.removeItem('oa-duo-25')
+          await clearInvites()
+        } catch {}
         guest = fresh()
         await library.clear(true)
         wallet.clear()

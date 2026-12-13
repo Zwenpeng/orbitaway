@@ -1,3 +1,5 @@
+import { vault } from '../duo/vault.js'
+import { duo as createDuo } from '../duo/desk.js'
 import { icon as I, tags } from '../ui.js'
 import { baggage, moods, roles, localWorld, localLetter } from './local.js'
 import { validateTrip, details, props } from './world.js'
@@ -21,8 +23,11 @@ export function studio(ctx) {
     printURL
   const recent = []
   const desk = profileDesk({ ...ctx, refresh })
+  vault(ctx, desk)
+  const duo = createDuo({ ...ctx, find: desk.find })
   const ai = control({ ...ctx, refresh })
-  const source = (x) => (x === 'local' ? t('基础模式', 'On device') : e(x))
+  const source = (x) =>
+    x === 'duo' ? t('双人航线', 'Pair flight') : x === 'local' ? t('基础模式', 'On device') : e(x)
   function refresh() {
     ctx.refresh()
     const chip = $('#vmodel')
@@ -35,7 +40,7 @@ export function studio(ctx) {
   <button data-v="profile" aria-label="${t('旅行者档案', 'Traveler profile')}">${desk.avatar()}</button>`
   }
   function tabs() {
-    return `<div class="vtabs">${[t('✦ 专属星球', '✦ My planet'), t('经典航线', 'Classic routes')].map((x, i) => `<button type="button" data-v="mode" data-n="${i}" aria-pressed="${Number(classic) === i}">${x}</button>`).join('')}</div>`
+    return `<div class="vtabs">${[t('✦ 专属星球', '✦ My planet'), t('经典航线', 'Classic routes')].map((x, i) => `<button type="button" data-v="mode" data-n="${i}" aria-pressed="${Number(classic) === i}">${x}</button>`).join('')}<button class="quick-duo" type="button" data-duo="start">${I('pair')}${t('双人航线', 'Duo')}</button></div>`
   }
   const base = () => {
     const { i, locale, mood } = flight
@@ -153,6 +158,7 @@ export function studio(ctx) {
      <div class="vbottom">${b('mail', t('拆一封平行宇宙来信', 'Parallel universe mail') + I('arrow'), 'primary')}</div>
      </div>
     </section>
+    ${x.pair ? `<div class="pair-ribbon"><span>${e(d.action)}　·　${d.seat.slice(0, -1)}A + ${d.seat.slice(0, -1)}B</span>${duo.alternate(x)}<button data-duo="portrait">◎　${t('双人合照', 'Photo booth')}　↗</button></div>` : ''}
     <div class="guide">${cat()}<div aria-live="polite" id="catline">${t('当地规定', 'Local law')} · ${e(d.law)}</div>
     <div class="vtools">${b('guide', t('找宇航猫', 'Ask Cat'), 'vlink')}${b('print', I('save') + t('登机牌', 'Poster'), 'vlink')}<button data-do="postcard">${t('写张明信片', 'Postcard')}</button>${b('another', I('refresh') + t('换个星球', 'Another trip'), 'vlink')}</div></div>
     <div class="sectiontitle">${I('planet')}<h2>${t('星际漫游', 'Planet walk')}</h2><small>FIELD GUIDE</small><i></i></div>
@@ -383,6 +389,7 @@ export function studio(ctx) {
     }
   })
   return {
+    duo,
     nav,
     tabs,
     launch,

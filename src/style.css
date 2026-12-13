@@ -1,3 +1,4 @@
+@import './duo/pair.css';
 @import './voyage/styles.css';
 @import './extras.css';
 @import './lounge.css';
@@ -318,7 +319,6 @@ textarea::placeholder {
 .primary:hover:not(:disabled) {
   color: #fff;
   background: #c93920;
-  transform: translateY(-2px);
   box-shadow: 0 5px 0 #972a14;
 }
 .primary:disabled {

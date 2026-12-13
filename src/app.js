@@ -129,9 +129,10 @@ function counter() {
         </form>
       </section>
       <figure><div class="art"><img src="${art.cover}" alt="${t('一只猫宇航员坐在红色行李箱旁，仰望橙色星球。', 'A space cat and its red suitcase look out across a distant ocean.')}"></div>
-      <figcaption><span>${I('star')} ORBITAWAY &nbsp; / &nbsp; VOYAGE 02</span><span>EARTH &nbsp; → &nbsp; ∞</span></figcaption>
+      <figcaption><span>${I('star')} ORBITAWAY &nbsp; / &nbsp; VOYAGE 2.5</span><span>EARTH &nbsp; → &nbsp; ∞</span></figcaption>
       <div class="postmark">${seal()}</div></figure>
     </div>
+    ${voyage.duo.hero()}
     ${services(t, true)}
     <section class="board">
       <div class="sectiontitle">${I('ticket')}<h2>${t('今日航班', 'Departures')}</h2><small>${t('DEPARTURES', 'FROM EARTH')}</small><i></i>
@@ -554,6 +555,7 @@ modal.addEventListener('close', () => {
   modal.replaceChildren()
 })
 function followLink() {
+  if (voyage.duo.follow()) return
   invite = readInvitation(location.hash)
   if (invite) return showInvite()
   if (location.hash === '#daily') return actions.daily()

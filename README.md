@@ -6,7 +6,7 @@
 
 Turn a worry into a little illustrated planet. Meet a cat at customs, change your itinerary and open a letter from another life.
 
-**[Get a boarding pass ↗](https://zwenpeng.github.io/orbitaway/?lang=en)** · **[中文体验](https://zwenpeng.github.io/orbitaway/?lang=zh)** · [中文说明](README.zh-CN.md) · [Offline HTML](https://github.com/Zwenpeng/orbitaway/releases/latest/download/OrbitAway.html)
+**[Build a planet together ↗](https://zwenpeng.github.io/orbitaway/?lang=en#together)** · **[Get a boarding pass ↗](https://zwenpeng.github.io/orbitaway/?lang=en)** · **[中文体验](https://zwenpeng.github.io/orbitaway/?lang=zh)** · [中文说明](README.zh-CN.md) · [Offline HTML](https://github.com/Zwenpeng/orbitaway/releases/latest/download/OrbitAway.html)
 
 [![Draft Nineteen, the paper-plane islands and your passport](docs/studio-en.jpg)](https://zwenpeng.github.io/orbitaway/?lang=en)
 
@@ -21,6 +21,16 @@ Turn a worry into a little illustrated planet. Meet a cat at customs, change you
 > A parrot took your meeting. Its only line is “Let’s wrap this up.”
 >
 > **EAR → EOD** · Sundown Bay. Write tomorrow’s list in the sand. The tide will check everything off.
+
+## 2.5 · One view, one wish, two seats
+
+[![Pair flight scenery picker](docs/duo-en.jpg)](https://zwenpeng.github.io/orbitaway/?lang=en#together)
+
+Send a friend a landscape. They return a wish. Approve the reply and send them their boarding pass. Use the same browser for each step within 24 hours. Each person gets an adjacent seat, a shared itinerary and a square portrait. Letters stay private. The local classifier can suggest an option without putting your story in the link.
+
+- **Public demo** uses signed link exchange. No registration or paid model. **Offline** supports pass-and-play.
+- **Local server** adds live rooms and an optional private account archive. On loopback, use two browser profiles on one computer. Generate a separate account access key, keep it private, and manually choose what to sync. Profile, planets, letters and classic tickets are separate choices. Guest copies stay on the device.
+- **Self-hosting** requires persistent storage and HTTPS for remote live access. Email and GitHub sign-in adapters require operator credentials and have only been tested with simulated provider responses. [Deployment and testing notes in Chinese](docs/v2.5.md).
 
 ## Try the new studio
 
@@ -55,7 +65,7 @@ By default, check-in text stays in memory. Classic tickets use localStorage. Ind
 
 ## Optional text models
 
-Run the local app below, or double-click **OrbitAway.cmd** on Windows with Node.js 22+. Click the sliders next to the avatar. Pick DeepSeek, paste a personal key and connect. Select a model from the live list or keep the default. Choose Ollama to use an installed local model. The public site and single file never ask for keys.
+Run the local app below, or double-click **OrbitAway.cmd** on Windows with Node.js 22.13+. Click the sliders next to the avatar. Pick DeepSeek, paste a personal key and connect. Select a model from the live list or keep the default. Choose Ollama to use an installed local model. The public site and single file never ask for keys.
 
 Review each request before sending it. Sending the original worry is optional and off by default. Cloud calls may incur charges, including failed or cancelled requests. Keys stay in the loopback service’s memory until disconnected, timed out or stopped. [Setup, experimental providers and known limitations](docs/v2.md).
 
@@ -63,7 +73,7 @@ Names and notes on a postcard are visible on the image. Drafts are discarded on 
 
 ## Run it
 
-Use Node.js 22 or newer. From a clone of this repository, run the following commands.
+Use Node.js 22.13 or newer. From a clone of this repository, run the following commands.
 
 ```sh
 npm ci --ignore-scripts

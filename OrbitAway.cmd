@@ -2,7 +2,7 @@
 setlocal
 cd /d "%~dp0"
 where node.exe >nul 2>nul || goto :needNode
-node -e "if(Number(process.versions.node.split('.')[0])<22)process.exit(1)" || goto :needNode
+node -e "const [a,b]=process.versions.node.split('.').map(Number);if(a<22||(a===22&&b<13))process.exit(1)" || goto :needNode
 if not exist "node_modules\playwright-core" (
   call npm ci --ignore-scripts --cache "%~dp0output\npm-cache"
   if errorlevel 1 goto :failed
@@ -13,7 +13,7 @@ node scripts/serve.mjs --open
 if errorlevel 1 goto :failed
 exit /b
 :needNode
-echo Install Node.js 22 or newer from https://nodejs.org/
+echo Install Node.js 22.13 or newer from https://nodejs.org/
 pause
 exit /b 1
 :failed

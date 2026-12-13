@@ -92,6 +92,15 @@ export function validateTrip(row) {
     created: number(row.created, 8640000000000000),
     action: row.action ? clean(row.action, 120) : null,
     source: clean(row.source, 128),
+    ...(row.pair
+      ? {
+          pair: {
+            a: number(row.pair.a, 3),
+            b: number(row.pair.b, 3),
+            seat: one(row.pair.seat, ['A', 'B']),
+          },
+        }
+      : {}),
     world: validateWorld(row.world, locale),
     letters,
   }
@@ -110,7 +119,7 @@ export function details(trip) {
     radio: w.tagline,
     color: colors[palettes.indexOf(w.scene.palette)],
     stops: w.stops.map((pair, i) => pair[(swap >> i) & 1]),
-    seat: row + 'A',
+    seat: row + (trip.pair?.seat || 'A'),
     id: seed.toString(36).toUpperCase().padStart(7, '0'),
     gate: 'S' + String(k + 1).padStart(2, '0'),
     boarding:

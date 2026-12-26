@@ -14,7 +14,7 @@ export function clean(value, max = 100) {
       value.trim().length > 0 &&
       [...value].length <= max &&
       !/[<>\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(value) &&
-      !/(https?:\/\/|data:|javascript:|sk-[\w-]{12})/i.test(value),
+      !/(https?:\/\/|data:|javascript:|sk-[\w-]{12}|OA-[a-f0-9]{64})/i.test(value),
   )
   return value.trim()
 }

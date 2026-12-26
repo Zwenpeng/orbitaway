@@ -8,7 +8,7 @@
 
 **[双人一起造星 ↗](https://zwenpeng.github.io/orbitaway/?lang=zh#together)** · **[立即登机 ↗](https://zwenpeng.github.io/orbitaway/?lang=zh)** · [领取一张被窝星云同行票](https://zwenpeng.github.io/orbitaway/?lang=zh#join/ZZZ/2e1d) · [下载单文件离线版](https://github.com/Zwenpeng/orbitaway/releases/latest/download/OrbitAway.html) · [English](README.md)
 
-[![第十九稿星 · 雪岛、纸飞机和灯塔](docs/studio-zh.jpg)](https://zwenpeng.github.io/orbitaway/?lang=zh)
+[![我的宇宙 · 第十九稿星](docs/universe-zh.jpg)](https://zwenpeng.github.io/orbitaway/?lang=zh#sky/tUze9CAAFxcg2SUAU4cNTgoAj_c7vxAALix4igUA2qG7Xh8AzGrOoS8A)
 
 **[观看 V1.1 中文短片](https://zwenpeng.github.io/orbitaway/watch.html)** · [下载 1080p 原片](https://github.com/Zwenpeng/orbitaway/releases/download/v1.1.0/OrbitAway-zh.mp4) · [领取片中的 14B 邻座](https://zwenpeng.github.io/orbitaway/?lang=zh#join/ZZZ/qglc/2) · [查看操作动图](docs/demo-zh.gif)
 
@@ -19,6 +19,22 @@
 > 一只鹦鹉会替你参会。它只会说一句“今天先到这儿”。
 >
 > **地球 → 准点落日星**　去沙滩上写下明天的待办，潮水负责点选“全部完成”。
+
+## 3.5 · 每一次出发，都是一颗星球的诞生
+
+**[直接逛一片星系](https://zwenpeng.github.io/orbitaway/?lang=zh#sky/tUze9CAAFxcg2SUAU4cNTgoAj_c7vxAALix4igUA2qG7Xh8AzGrOoS8A)**　·　[看 12 秒作品样片](https://github.com/Zwenpeng/orbitaway/releases/download/v3.5.0/OrbitAway-First-Light.mp4)　·　[更新与部署](docs/v3.5.md)
+
+1. 试试「论文写不完」，通过宇航猫的海关，抵达[第十九稿星](docs/studio-zh.jpg)。点 **收藏星球**。
+2. 打开 **我的宇宙**，拖动旋转，双指或滚轮缩放。选「让它生长」种一片花海，在时间轴重访当时的风景。收藏三颗星球后，看看成就里多出的那一分钟。
+3. 写一封只在约定日期抵达的时光信。主动盖戳的回访会写进年度档案，点击数字可核对原票。
+4. 打开放映厅，选 1 至 12 颗星球，制作海报、循环动图或配乐短片。星图链接只带外观，朋友打开就能旋转探索。
+
+| [我的星系](docs/atlas-zh.jpg) | [星球生长](docs/evolution-zh.jpg) |
+| --- | --- |
+| ![星图](docs/atlas-zh.jpg) | ![新旧风景对比](docs/evolution-zh.jpg) |
+| ![年度档案](docs/yearbook-zh.jpg) | ![放映厅](docs/cinema-zh.jpg) |
+
+公开版免登录。档案默认存在当前浏览器，换机或清理数据前请从右上角头像导出备份。时光信在打开站点时检查日期。可随时使用轻量星图和列表。
 
 ## 2.5 · 你选风景，朋友带来一个心愿
 

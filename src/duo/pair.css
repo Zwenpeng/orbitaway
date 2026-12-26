@@ -471,3 +471,47 @@ dialog.panoramic {
 .pair-ribbon button.mini + button {
   margin-left: 0;
 }
+.vault-files {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px 14px;
+  background: #f0ead9;
+  padding: 17px;
+  border-radius: 12px;
+  align-items: center;
+}
+.vault-files progress,
+.vault-files p,
+.vault-files button,
+.vault-files .vrow {
+  grid-column: 1 / -1;
+}
+.vault-files progress {
+  height: 9px;
+  width: 100%;
+  accent-color: #c43d24;
+}
+.vault-files small {
+  font-size: 11px;
+  color: var(--dim);
+}
+.vault-preview {
+  margin: auto;
+  width: min(290px, 100%);
+}
+.vault-preview img,
+.vault-preview video {
+  display: block;
+  max-height: 34dvh;
+  max-width: 100%;
+  margin: auto;
+  border-radius: 9px;
+}
+.vault details p {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.vault #sync-pick label {
+  margin: 6px 0;
+  display: block;
+}

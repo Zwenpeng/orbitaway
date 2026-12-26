@@ -34,6 +34,8 @@ const formats = {
   }),
   customs: object({ question: text, options: tuple(text, 2) }),
   letters: object({ text }),
+  companion: object({ text }),
+  year: object({ text }),
   test: object({ reply: text }),
 }
 const prompts = {
@@ -43,6 +45,9 @@ const prompts = {
     'You are a witty, kind space cat at border control. Ask one peculiar packing question about the item, using the traveller’s answer as inspiration. Two short contrasting actions: leave it in your care or take it aboard. Keep each under 24 Chinese characters or 58 English characters.',
   letters:
     'Write a personal fictional letter as the chosen sender. Use one specific detail of the final itinerary and recall the traveller’s item choice. No real biographical claims, clichés or signatures. Write 90 to 150 Chinese characters or 50 to 85 English words. One paragraph.',
+  companion:
+    'Answer as the travel agency’s observant, gentle space cat guide. Explain the fictional planet using one of its landmarks and the rule. If one approved memory is provided, allude to it without quoting. Do not guess anything about the real person. One short paragraph, up to 120 Chinese characters or 70 English words.',
+  year: 'Rewrite the supplied short first-person trip record with warmth. Retain every number verbatim. Use only supplied facts. No guesses about mood, biography or events. One paragraph up to 120 Chinese characters or 70 English words.',
   test: 'Return a short greeting in the reply field.',
 }
 const kinds = Object.keys(prompts)
@@ -57,13 +62,25 @@ const providers = {
 function fail(code) {
   throw new Error(code)
 }
-const limits = { worlds: 1250, letters: 500, customs: 210, test: 80 }
+const limits = { companion: 320, year: 320, worlds: 1250, letters: 500, customs: 210, test: 80 }
 function short(obj, f, max) {
   return clean(obj[f], max)
 }
 function inputFor(task, b) {
   const locale = one(b.locale, ['zh', 'en'])
   if (task === 'test') return { locale }
+  if (task === 'companion') {
+    check(Array.isArray(b.landmarks) && b.landmarks.length === 3)
+    return {
+      locale,
+      planet: short(b, 'planet', 32),
+      rule: short(b, 'rule', 65),
+      landmarks: b.landmarks.map((x) => clean(x, 30)),
+      question: short(b, 'question', 90),
+      ...(b.memory ? { memory: short(b, 'memory', 180) } : {}),
+    }
+  }
+  if (task === 'year') return { locale, facts: short(b, 'facts', 300) }
   if (task === 'letters') {
     check(Array.isArray(b.stops) && b.stops.length === 3)
     return {
@@ -110,6 +127,7 @@ function parseResult(content, task, locale) {
     }
     return validateWorld({ ...x, landmarks, stops, scene }, locale)
   }
+  if (['year', 'companion'].includes(task)) return { text: clean(x.text.replace(/\s+/g, ' '), 480) }
   if (task === 'letters') return { text: clean(x.text.replace(/\s+/g, ' '), 600) }
   if (task === 'customs') {
     check(x.options.length === 2 && x.options[0] !== x.options[1])
@@ -271,7 +289,11 @@ export function gateway({ request = fetch, env = process.env } = {}) {
       const usage = { input: tokens, output }
       try {
         const value = parseResult(content, task, input.locale)
-        for (const field of [input.note, input.answer])
+        if (task === 'year') {
+          const numbers = (x) => (x.match(/\d+/g) || []).sort().join(',')
+          check(numbers(value.text) === numbers(input.facts))
+        }
+        for (const field of [input.note, input.answer, input.question, input.memory])
           if (field?.length >= 6) check(!JSON.stringify(value).includes(field))
         return { value, usage }
       } catch {

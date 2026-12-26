@@ -18,6 +18,8 @@ const types = {
   '.jpg': 'image/jpeg',
   '.png': 'image/png',
   '.gif': 'image/gif',
+  '.mp3': 'audio/mpeg',
+  '.mp4': 'video/mp4',
   '.txt': 'text/plain; charset=utf-8',
 }
 const root = resolve('dist')
@@ -57,7 +59,7 @@ createServer(async (req, res) => {
             .toString()
             .replace(
               '<head>',
-              '<head><meta name="oa-station" content="2.5">' +
+              '<head><meta name="oa-station" content="3.5">' +
                 (external ? '' : '<meta name="oa-gateway" content="local">'),
             )
         : data,

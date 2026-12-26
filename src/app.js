@@ -99,9 +99,9 @@ function brand() {
 }
 function header() {
   return `<header>${brand()}<nav>
-  <button data-do="atlas" aria-label="${t('星球图鉴', 'Destinations')}">${I('planet')}<span>${t('星球图鉴', 'Destinations')}</span></button>
-  <button data-do="passport" aria-label="${t('星际护照', 'Passport')}">${I('book')}<span>${t('星际护照', 'Passport')}</span>${saved.stamps.length ? '<b>' + saved.stamps.length + '</b>' : ''}</button>
-  ${voyage.nav()}<i></i><button data-do="lang" aria-label="${t('Switch to English', '切换到中文')}">${I('globe')}${t('EN', '中文')}</button>
+  <button data-do="atlas" title="${t('星球图鉴', 'Destinations')}" aria-label="${t('星球图鉴', 'Destinations')}">${I('planet')}<span>${t('星球图鉴', 'Destinations')}</span></button>
+  <button data-do="passport" title="${t('星际护照', 'Passport')}" aria-label="${t('星际护照', 'Passport')}">${I('book')}<span>${t('星际护照', 'Passport')}</span>${saved.stamps.length ? '<b>' + saved.stamps.length + '</b>' : ''}</button>
+  ${voyage.universe.nav()}${voyage.nav()}<i></i><button data-do="lang" aria-label="${t('Switch to English', '切换到中文')}">${I('globe')}${t('EN', '中文')}</button>
   <a href="${github}" target="_blank" rel="noopener noreferrer" aria-label="GitHub">${I('github')}</a>
   </nav></header>`
 }
@@ -125,11 +125,11 @@ function counter() {
           <div><button type="button" data-do="shuffle">${I('die')}${t('随机烦恼', 'Surprise me')}</button><small id="count">${text.length} / 160</small></div></div>
           <div class="suggestions">${[0, 2, 3].map((i) => `<button type="button" data-sample="${i}">${tags[lang][i]}</button>`).join('')}</div>
           <button class="primary" type="submit">${I('plane')}${voyage.classic() ? t('签发我的登机牌', 'Get my boarding pass') : t('为我创造一颗星球', 'Create my planet')}${I('arrow')}</button>
-          <div class="private">${I('lock')}${t('默认本地生成，原文由你决定是否发送', 'Local by default. Sharing is optional.')}</div>
+          <div class="private">${I('lock')}${t('默认本地生成，收藏后可在「我的宇宙」重访', 'Local by default. Revisit saved planets in My universe.')}</div>
         </form>
       </section>
       <figure><div class="art"><img src="${art.cover}" alt="${t('一只猫宇航员坐在红色行李箱旁，仰望橙色星球。', 'A space cat and its red suitcase look out across a distant ocean.')}"></div>
-      <figcaption><span>${I('star')} ORBITAWAY &nbsp; / &nbsp; VOYAGE 2.5</span><span>EARTH &nbsp; → &nbsp; ∞</span></figcaption>
+      <figcaption><span>${I('star')} ORBITAWAY &nbsp; / &nbsp; VOYAGE 3.5</span><span>EARTH &nbsp; → &nbsp; ∞</span></figcaption>
       <div class="postmark">${seal()}</div></figure>
     </div>
     ${voyage.duo.hero()}
@@ -207,9 +207,11 @@ function render(scroll = true) {
   if (!trip) $('#worry').value = text
   else if (trip.world) voyage.draw()
   else editItinerary(trip, false)
+  voyage.universe.update()
   if (scroll) window.scrollTo(0, 0)
 }
 function show(title, body, style = '') {
+  modal.dispatchEvent(new Event('oa:replace'))
   modal.className = style
   modal.innerHTML = `<div class="modalbar"><h2 id="dialog-title">${title}</h2><button data-do="close" aria-label="${t('关闭', 'Close')}">${I('close')}</button></div>${body}`
   if (!modal.open) modal.showModal()
@@ -250,7 +252,7 @@ function openPassport(preserve = false) {
     <section class="keeps"><h3>${I('bookmark')}${t('收藏的登机牌', 'Saved passes')} · ${tickets.length}</h3>
     ${rows ? '<ul>' + rows + '</ul>' : '<p>' + t('点亮的印章可以重游。要找回原航班和行程，请在票面上方点“收藏此票”。', 'Pick a stamp to fly again. Bookmark a pass to keep its exact seat and stops.') + '</p>'}</section>
     <div class="manage"><span>${persistent ? t('仅在此浏览器保存', 'Saved in this browser only') : t('存储不可用，仅本页有效', 'Session only. Storage unavailable.')}</span>
-    ${stamps.length + stars.length + tickets.length ? '<button data-do="clear">' + t('清空护照', 'Clear passport') + '</button>' : ''}</div>`,
+    ${stamps.length + stars.length + tickets.length + voyage.count() ? '<button data-do="clear">' + t('清空护照', 'Clear passport') + '</button>' : ''}</div>`,
     'passport',
   )
   modal.scrollTop = before
@@ -428,7 +430,7 @@ const actions = {
   clear() {
     show(
       t('清空护照？', 'Clear passport?'),
-      `<p>${t('这会清除本机护照的全部星球、信件、印章、休息星章和收藏的登机牌。', 'All planets, letters, stamps, rest stars and saved passes in this browser will be removed.')}</p><button class="primary" data-do="erase">${t('确认清空', 'Clear stamps')}</button>`,
+      `<p>${t('将清除本机星球、信件、记忆、年度手记、回访、印章和收藏的登机牌。未备份内容无法找回。账号副本另行处理。', 'Removes local planets, letters, memories, year notes, returns, stamps and passes. Unbacked data is lost. Account copies remain.')}</p><button class="primary" data-do="erase">${t('确认清空', 'Clear stamps')}</button>`,
     )
   },
   async erase() {
@@ -524,7 +526,7 @@ document.addEventListener('click', (e) => {
     used = []
     issue({ i: Number(flight), seed: seed(), seat: 'A' })
   }
-  if (action) actions[action](btn)
+  if (action) Promise.resolve(actions[action](btn)).catch(voyage.universe.error)
 })
 app.addEventListener('input', (e) => {
   if (e.target.id === 'worry') {
@@ -555,7 +557,7 @@ modal.addEventListener('close', () => {
   modal.replaceChildren()
 })
 function followLink() {
-  if (voyage.duo.follow()) return
+  if (voyage.duo.follow() || voyage.universe.follow()) return
   invite = readInvitation(location.hash)
   if (invite) return showInvite()
   if (location.hash === '#daily') return actions.daily()

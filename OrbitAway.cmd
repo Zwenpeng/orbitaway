@@ -3,7 +3,7 @@ setlocal
 cd /d "%~dp0"
 where node.exe >nul 2>nul || goto :needNode
 node -e "const [a,b]=process.versions.node.split('.').map(Number);if(a<22||(a===22&&b<13))process.exit(1)" || goto :needNode
-if not exist "node_modules\playwright-core" (
+if not exist "node_modules\mediabunny" (
   call npm ci --ignore-scripts --cache "%~dp0output\npm-cache"
   if errorlevel 1 goto :failed
 )

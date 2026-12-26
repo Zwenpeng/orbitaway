@@ -8,7 +8,7 @@ Turn a worry into a little illustrated planet. Meet a cat at customs, change you
 
 **[Build a planet together ↗](https://zwenpeng.github.io/orbitaway/?lang=en#together)** · **[Get a boarding pass ↗](https://zwenpeng.github.io/orbitaway/?lang=en)** · **[中文体验](https://zwenpeng.github.io/orbitaway/?lang=zh)** · [中文说明](README.zh-CN.md) · [Offline HTML](https://github.com/Zwenpeng/orbitaway/releases/latest/download/OrbitAway.html)
 
-[![Draft Nineteen, the paper-plane islands and your passport](docs/studio-en.jpg)](https://zwenpeng.github.io/orbitaway/?lang=en)
+[![My universe · a private sky in OrbitAway](docs/universe-en.jpg)](https://zwenpeng.github.io/orbitaway/?lang=en#sky/tUze9CAAFxcg2SUAU4cNTgoAj_c7vxAALix4igUA2qG7Xh8AzGrOoS8A)
 
 **[Watch the v1.1 Chinese short film · 1:05](https://zwenpeng.github.io/orbitaway/watch.html)** · [Download the 1080p film](https://github.com/Zwenpeng/orbitaway/releases/download/v1.1.0/OrbitAway-zh.mp4) · [Claim seat 14B from the film](https://zwenpeng.github.io/orbitaway/?lang=en#join/ZZZ/qglc/2)
 
@@ -21,6 +21,19 @@ Turn a worry into a little illustrated planet. Meet a cat at customs, change you
 > A parrot took your meeting. Its only line is “Let’s wrap this up.”
 >
 > **EAR → EOD** · Sundown Bay. Write tomorrow’s list in the sand. The tide will check everything off.
+
+## 3.5 · Every departure is the birth of a planet
+
+**[Explore a shared sky](https://zwenpeng.github.io/orbitaway/?lang=en#sky/tUze9CAAFxcg2SUAU4cNTgoAj_c7vxAALix4igUA2qG7Xh8AzGrOoS8A)** · [12-second example film](https://github.com/Zwenpeng/orbitaway/releases/download/v3.5.0/OrbitAway-First-Light.mp4) · [Mobile](docs/mobile-en.jpg) · [Release and deployment guide](docs/v3.5.md)
+
+1. Pick “Thesis due”, meet the customs cat and save your [first planet](docs/studio-en.jpg).
+2. Open **My universe**, drag to orbit and pinch or scroll to zoom. Plant a meadow, compare editions and revisit a saved moment. Save three worlds to discover an extra minute.
+3. Seal a time letter. Open the app on or after the chosen local date to read it. Stamped returns count towards a yearbook with links to the original tickets.
+4. Select up to 12 worlds in Cinema. Export a poster, looping GIF or a short film with an optional score. Share a visual-only interactive map with a friend.
+
+![An atlas of saved trips](docs/atlas-en.jpg)
+
+No sign-in required. Back up your guest profile before clearing browser data or switching devices. A lightweight map and searchable list work without WebGL.
 
 ## 2.5 · One view, one wish, two seats
 

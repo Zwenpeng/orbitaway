@@ -1,14 +1,19 @@
+import { mediaStore } from './media.mjs'
 import { randomInt, randomUUID } from 'node:crypto'
 import { hash, token, requireThat as ok } from './rooms.mjs'
 import { checked, empty } from '../src/duo/sync.js'
 
-export function accounts(db, { env = process.env, now = Date.now, request = fetch } = {}) {
+export function accounts(
+  db,
+  { env = process.env, now = Date.now, request = fetch, media = false } = {},
+) {
+  const files = mediaStore(db, { enabled: media, now })
   const email = !!(env.RESEND_API_KEY && env.ORBITAWAY_MAIL_FROM)
   const github = !!(env.ORBITAWAY_GITHUB_ID && env.ORBITAWAY_GITHUB_SECRET)
   const challenges = new Map(),
     cool = new Map()
   db.exec(
-    'CREATE TABLE IF NOT EXISTS vault (id TEXT PRIMARY KEY,identity TEXT UNIQUE,rev INTEGER,changed INTEGER,content TEXT,removed TEXT); CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY,owner TEXT,expires INTEGER)',
+    'CREATE TABLE IF NOT EXISTS vault (id TEXT PRIMARY KEY,identity TEXT UNIQUE,rev INTEGER,changed INTEGER,content TEXT,removed TEXT); CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY,owner TEXT,expires INTEGER); CREATE TABLE IF NOT EXISTS delivery_keys (owner TEXT PRIMARY KEY,material TEXT NOT NULL)',
   )
   function purge() {
     db.prepare('DELETE FROM sessions WHERE expires<=?').run(now())
@@ -129,7 +134,9 @@ export function accounts(db, { env = process.env, now = Date.now, request = fetc
       }
       const secret = token()
       db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(hash(secret), id, now() + 86400000)
-      return { secret, id }
+      db.prepare('INSERT OR IGNORE INTO delivery_keys VALUES(?,?)').run(id, token())
+      const queue = db.prepare('SELECT material FROM delivery_keys WHERE owner=?').get(id).material
+      return { secret, id, queue }
     }
     ok(typeof key === 'string', 'expired')
     const digest = hash(key)
@@ -139,8 +146,15 @@ export function accounts(db, { env = process.env, now = Date.now, request = fetc
       )
       .get(digest, now())
     ok(x, 'expired')
+    if (op === 'checkupload') {
+      files.preflight(x.id, b.mime, b.bytes)
+      return { ok: true }
+    }
+    if (op === 'upload') return files.save(x.id, b.mime, b.file)
+    if (op === 'download') return files.read(x.id, b.id)
+    if (op === 'unfile') return files.remove(x.id, b.id)
     const removed = JSON.parse(x.removed),
-      data = JSON.parse(x.content)
+      data = checked(JSON.parse(x.content))
     if (op === 'read')
       return {
         id: x.id,
@@ -148,6 +162,7 @@ export function accounts(db, { env = process.env, now = Date.now, request = fetc
         changed: x.changed,
         data,
         removed,
+        media: files.list(x.id),
         devices: db.prepare('SELECT count(*) AS n FROM sessions WHERE owner=?').get(x.id).n,
       }
     if (op === 'logout') {
@@ -167,6 +182,8 @@ export function accounts(db, { env = process.env, now = Date.now, request = fetc
       db.exec('BEGIN IMMEDIATE')
       try {
         db.prepare('DELETE FROM sessions WHERE owner=?').run(x.id)
+        files.erase(x.id)
+        db.prepare('DELETE FROM delivery_keys WHERE owner=?').run(x.id)
         db.prepare('DELETE FROM vault WHERE id=?').run(x.id)
         db.exec('COMMIT')
       } catch (e) {
@@ -177,7 +194,12 @@ export function accounts(db, { env = process.env, now = Date.now, request = fetc
     }
     ok(op === 'write' && b.owner === x.id)
     ok(x.rev === b.rev, 'stale')
+    if (data.trips.some((t) => t.orbit) || data.reports.length)
+      ok(Array.isArray(b.data?.reports), 'stale')
     const next = checked(b.data)
+    ok(!next.reports.some((r) => removed.includes('report:' + r.id)), 'stale')
+    for (const record of data.reports)
+      if (!next.reports.some((r) => r.id === record.id)) removed.push('report:' + record.id)
     ok(!next.trips.some((t) => removed.includes(t.uid)), 'stale')
     for (const trip of data.trips)
       if (!next.trips.some((t) => t.uid === trip.uid)) removed.push(trip.uid)

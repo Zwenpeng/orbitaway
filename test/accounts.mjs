@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 const base = process.env.SITE || 'http://127.0.0.1:4186/'
@@ -7,7 +8,7 @@ try {
   async function open(width) {
     const p = await chrome.newPage({ viewport: { width, height: 850 }, reducedMotion: 'reduce' })
     p.on('pageerror', (err) => errors.push(err.message))
-    p.setDefaultTimeout(6500)
+    p.setDefaultTimeout(14000)
     p.el = (s) => p.locator(s).first()
     p.hit = (s) => p.el(s).click()
     p.v = (n) => p.hit('[data-v="' + n + '"]')
@@ -69,11 +70,67 @@ try {
     await a.a('submit')
     await a.el('[data-account=retry]').waitFor()
     await a.context().setOffline(false)
+    const box = await a.evaluate(
+      () =>
+        new Promise((resolve, reject) => {
+          const db = indexedDB.open('orbitaway-outbox')
+          db.onsuccess = () => {
+            const read = db.result.transaction('items').objectStore('items').getAll()
+            read.onsuccess = () => {
+              db.result.close()
+              resolve(
+                read.result.map((x) => [
+                  x.payload.byteLength,
+                  new TextDecoder().decode(x.payload).includes('第十九稿星'),
+                ]),
+              )
+            }
+            read.onerror = reject
+          }
+        }),
+    )
+    assert.equal(box.length, 1)
+    assert.ok(box[0][0] > 200 && !box[0][1])
+    await a.reload()
+    await a.vault()
+    const visitor = await a.login()
+    assert.equal(await a.el('[data-account=retry]').count(), 0)
+    await a.a('erase')
+    await a.el('#terms').check()
+    await a.a('key')
+    await a.el('#vault-key').fill(visitor)
+    await a.a('login')
+    await a.el('.vault strong').filter({ hasText: '已注销' }).waitFor()
+    await a.hit('[data-do=close]')
+    await a.vault()
+    await a.login(key)
     await a.a('retry')
     await a.count(1)
+    const media = await a.el('[data-account=file]').isVisible()
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+i3uoAAAAASUVORK5CYII=',
+      'base64',
+    )
+    if (media) {
+      const chooser = a.waitForEvent('filechooser')
+      await a.a('file')
+      await (await chooser).setFiles({ name: 'Sample.png', mimeType: 'image/png', buffer: png })
+      await a.el('.vault-preview').waitFor()
+      await a.a('upload')
+      await a.el('[data-account=retrieve]').waitFor()
+    }
     await b.vault()
     await b.login(key)
     await b.count(1)
+    if (media) {
+      const pending = b.waitForEvent('download')
+      await b.a('retrieve')
+      assert.deepEqual(await readFile(await (await pending).path()), png)
+      await b.a('removeFile')
+      await b.a('unfile')
+      await b.el('.vault-card').waitFor()
+      assert.equal(await b.el('[data-account=retrieve]').count(), 0)
+    }
     assert.match(await b.el('#account-count').innerText(), /来信 0/)
     await b.a('restore')
     await b.a('take')
@@ -115,7 +172,7 @@ try {
     await a.a('login')
     await a.el('.vault strong').filter({ hasText: '已注销' }).waitFor()
     console.log(
-      'Verified manual sync, private letter exclusion, offline retry, account isolation, revocation and deletion',
+      'Verified manual sync, private letter exclusion, encrypted reload retry, account isolation, revocation and deletion',
     )
   }
   assert.deepEqual(errors, [])

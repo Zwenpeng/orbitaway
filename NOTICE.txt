@@ -11,3 +11,9 @@ DM Sans (dm-sans.txt), Noto Sans SC (noto-sans-sc.txt).
 QR Code Generator for JavaScript is copyright (c) 2009 Kazuhiko Arase.
 The MIT license text distributed in LICENSE applies to that dependency as well.
 GitHub is a trademark of GitHub, Inc. Its mark is used only to link to the project.
+
+Three.js is copyright 2010-2026 three.js authors (MIT, third-party notice in three.txt).
+gifenc is copyright 2017 Matt DesLauriers (MIT, third-party notice in gifenc.txt).
+First Light, an original instrumental cue generated with OpenAI Sound for OrbitAway and edited for the 12-second short, is included under the same grant to the extent of the author’s rights.
+Mediabunny © 2026-present Vanilagy and contributors (MPL 2.0, see mediabunny.txt).
+Unmodified source for that library is available at https://registry.npmjs.org/mediabunny/-/mediabunny-1.66.8.tgz.

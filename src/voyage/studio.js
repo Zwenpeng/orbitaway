@@ -1,3 +1,5 @@
+import { effectsAt, logOf } from '../universe/journal.js'
+import { universe as createUniverse } from '../universe/index.js'
 import { vault } from '../duo/vault.js'
 import { duo as createDuo } from '../duo/desk.js'
 import { icon as I, tags } from '../ui.js'
@@ -19,6 +21,7 @@ export function studio(ctx) {
     custom,
     letter,
     lit = false,
+    sceneId,
     silence,
     printURL
   const recent = []
@@ -26,14 +29,39 @@ export function studio(ctx) {
   vault(ctx, desk)
   const duo = createDuo({ ...ctx, find: desk.find })
   const ai = control({ ...ctx, refresh })
+  const universe = createUniverse({ ...ctx, ai, desk, readSaved: mail })
   const source = (x) =>
-    x === 'duo' ? t('双人航线', 'Pair flight') : x === 'local' ? t('基础模式', 'On device') : e(x)
+    x === 'secret'
+      ? t('隐藏航线', 'Secret route')
+      : x === 'duo'
+        ? t('双人航线', 'Pair flight')
+        : x === 'local'
+          ? t('基础模式', 'On device')
+          : e(x)
   function refresh() {
     ctx.refresh()
     const chip = $('#vmodel')
     if (chip) chip.textContent = ai.label()
     const save = $('[data-v="saveWorld"]')
-    if (save) save.innerHTML = kept(current())
+    if (save && current()?.world) {
+      const x = current(),
+        saved = desk.find(x.uid)
+      if (saved) x.wasSaved = true
+      if (x.wasSaved && !saved && !desk.library.state.locked) {
+        ctx.home()
+        return
+      }
+      if (saved) {
+        x.letters = structuredClone(saved.letters)
+        if (!x.viewing && (x.stage !== undefined || saved.orbit)) {
+          const before = (x.effects || []).join()
+          x.effects = effectsAt(saved)
+          x.stage = logOf(saved).events.length
+          if (before !== x.effects.join()) draw()
+        }
+      }
+      save.innerHTML = kept(x)
+    }
   }
   function nav() {
     return `<button data-v="settings" aria-label="${t('航行控制台', 'Flight controls')}" title="${t('航行控制台', 'Flight controls')}">${iconSettings}<span id="vmodel">${e(ai.label())}</span></button>
@@ -139,6 +167,11 @@ export function studio(ctx) {
   const kept = (x) =>
     I('bookmark') + (desk.find(x.uid) ? t('已收藏', 'Saved') : t('收藏星球', 'Save planet'))
   function page(x) {
+    if (sceneId !== x.uid) {
+      sceneId = x.uid
+      lit = false
+    }
+    if (desk.find(x.uid)) x.wasSaved = true
     const d = details(x),
       [zh, en] = interactionFor(x)
     return `<main class="voyage" style="--accent:${d.color}">
@@ -158,6 +191,7 @@ export function studio(ctx) {
      <div class="vbottom">${b('mail', t('拆一封平行宇宙来信', 'Parallel universe mail') + I('arrow'), 'primary')}</div>
      </div>
     </section>
+    ${universe.life()}
     ${x.pair ? `<div class="pair-ribbon"><span>${e(d.action)}　·　${d.seat.slice(0, -1)}A + ${d.seat.slice(0, -1)}B</span>${duo.alternate(x)}<button data-duo="portrait">◎　${t('双人合照', 'Photo booth')}　↗</button></div>` : ''}
     <div class="guide">${cat()}<div aria-live="polite" id="catline">${t('当地规定', 'Local law')} · ${e(d.law)}</div>
     <div class="vtools">${b('guide', t('找宇航猫', 'Ask Cat'), 'vlink')}${b('print', I('save') + t('登机牌', 'Poster'), 'vlink')}<button data-do="postcard">${t('写张明信片', 'Postcard')}</button>${b('another', I('refresh') + t('换个星球', 'Another trip'), 'vlink')}</div></div>
@@ -171,11 +205,16 @@ export function studio(ctx) {
     const x = current()
     if (!x?.world) return
     landscape($('#planet'), x, lit)
-    $('[data-v="light"]').setAttribute('aria-pressed', lit)
-    if (lit) {
+    const fixed = x.effects?.includes('beacon')
+    const active = fixed ? !lit : lit
+    const lantern = $('[data-v="light"]')
+    lantern.setAttribute('aria-pressed', String(active))
+    const [a, b] = interactionFor(x)
+    lantern.textContent = '✦ ' + (active ? t('暂时熄灯', 'Dim the lights') : t(a, b))
+    if (active) {
       const [, , zh, en] = interactionFor(x)
       $('#catline').textContent = t(zh, en)
-    }
+    } else $('#catline').textContent = t('当地规定', 'Local law') + ' · ' + x.world.law
   }
   function saveWorld() {
     const x = current()
@@ -188,16 +227,21 @@ export function studio(ctx) {
       'vmodal',
     )
   }
-  async function store() {
+  async function store(message) {
     const x = current()
     if (!desk.find(x.uid) && desk.library.state.trips.length >= 500)
       return show(
         t('护照已满', 'Passport full'),
         t('请先导出备份，再整理收藏。', 'Back up and make room first.'),
       )
-    const ok = await desk.library.save(x, false, desk.profile())
+    const fresh = !desk.find(x.uid)
+    const ok = message
+      ? await desk.library.letter(x, message, desk.profile())
+      : await desk.library.save(x, false, desk.profile())
+    x.letters = structuredClone(desk.find(x.uid)?.letters || [])
     modal.close()
     desk.notify(ok)
+    if (fresh) universe.birth(x, ok)
   }
   function mail() {
     const x = current()
@@ -285,7 +329,7 @@ export function studio(ctx) {
       ),
     pick,
     saveWorld,
-    store,
+    store: () => store(),
     mail,
     send,
     read: (n) => read(current().letters[n], n),
@@ -307,24 +351,23 @@ export function studio(ctx) {
         input.select()
       }
     },
-    keepLetter: () => {
-      current().letters.push(letter)
-      return store()
-    },
+    keepLetter: () => store(letter),
     deleteLetter: (n) =>
       show(
         t('删除这封信？', 'Remove letter?'),
         b('confirmDelete', t('确认删除', 'Confirm'), 'primary', n),
       ),
     confirmDelete: (n) => {
-      current().letters.splice(Number(n), 1)
-      return desk.library.save(current(), true).then(mail)
+      const x = current()
+      return desk.library.letter(x, x.letters[n], desk.profile(), Number(n)).then(() => {
+        x.letters = structuredClone(desk.find(x.uid).letters)
+        mail()
+      })
     },
     another: () => launch(current().i, '', current().mood),
     light() {
       lit = !lit
       draw()
-      if (!lit) $('#catline').textContent = current().world.law
     },
     sound() {
       const btn = $('[data-v="sound"]')
@@ -342,21 +385,17 @@ export function studio(ctx) {
         }
       btn.setAttribute('aria-pressed', !!silence)
     },
-    guide: () =>
-      show(
-        t('宇航猫导览', 'Cat’s guide'),
-        say(t, current().world.resident + ' · ' + details(current()).stops[0]) +
-          `<p>${e(current().action || '')} → ${e(current().world.gift)}</p>` +
-          b('mail', t('去邮局', 'Post office'), 'primary'),
-        'vmodal',
-      ),
-    swap: (n) => {
+    guide: () => universe.actions.guide(),
+    swap: async (n) => {
       const x = current()
-      x.swap ^= 1 << Number(n)
-      if (desk.find(x.uid))
-        desk.library.save(x, true).then((ok) => {
-          if (!ok) desk.notify(false)
-        })
+      const old = x.swap,
+        next = old ^ (1 << Number(n))
+      if (!x.viewing && (desk.find(x.uid) || x.wasSaved)) {
+        const ok = await desk.library.save({ ...x, swap: next }, true, undefined, old)
+        if (!ok) desk.notify(false)
+      }
+      if (current() !== x) return
+      x.swap = next
       render(false)
       $('[data-v="swap"][data-n="' + n + '"]').focus({ preventScroll: true })
     },
@@ -379,7 +418,8 @@ export function studio(ctx) {
     try {
       btn.disabled = true
       await actions[v](n)
-    } catch {
+    } catch (err) {
+      if (['full', 'conflict', 'locked'].includes(err.message)) return universe.error(err)
       show(
         t('操作未完成', 'Could not finish'),
         `<p>${t('请稍后再试，或改用基础模式。', 'Please retry or use on-device mode.')}</p>`,
@@ -390,6 +430,8 @@ export function studio(ctx) {
   })
   return {
     duo,
+    universe,
+    count: () => desk.library.state.trips.length,
     nav,
     tabs,
     launch,

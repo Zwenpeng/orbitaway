@@ -1,3 +1,7 @@
+@import './universe/cinema.css';
+@import './universe/collections.css';
+@import './universe/observatory.css';
+@import './universe/pages.css';
 @import './duo/pair.css';
 @import './voyage/styles.css';
 @import './extras.css';

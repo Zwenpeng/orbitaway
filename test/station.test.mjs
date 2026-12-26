@@ -1,3 +1,5 @@
+import { editLog, logOf } from '../src/universe/journal.js'
+import { mediaStore } from '../server/media.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
@@ -138,4 +140,89 @@ test('Simulated email delivery, single use, expiration and GitHub state checks',
   await assert.rejects(run('login', git), /denied/)
   git.state = new URL(x.url).searchParams.get('state')
   assert.notEqual((await run('login', git)).id, account.id)
+})
+const change = (x, type, data = {}) => editLog(x, logOf(x).rev, { type, ...data })
+const png = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+i3uoAAAAASUVORK5CYII=',
+  'base64',
+)
+test('Private data has independent switches, repeat merges retain versions and map year notes to the correct branch', () => {
+  const a = trip(),
+    b = trip()
+  const result = (x) => ({ ...empty(), trips: [x, b] })
+  const garden = change(a, 'change', { kind: 'garden', note: 'PRIVATE-FIELD' })
+  const text = 'PRIVATE-FIELD'
+  const v = change(change(garden, 'remember', { text }), 'write', { text, day: '2099-01-01' })
+  v.letters.push({ role: 0, swap: 0, text, source: 'local' })
+  const note = { id: randomUUID(), year: 2025, ids: [a.uid, b.uid], text, at: 1352 }
+  const all = {
+    trips: true,
+    letters: true,
+    memories: true,
+    mail: true,
+    notes: true,
+    reports: true,
+    both: true,
+  }
+  const local = { ...result(v), reports: [note] },
+    publicCopy = mergePlan(empty(), local, { trips: true }).data
+  assert.doesNotMatch(JSON.stringify(publicCopy), /PRIVATE-FIELD/)
+  assert.equal(publicCopy.trips[0].orbit.events.length, 1)
+  assert.equal(mergePlan(empty(), local, { ...all, ids: [a.uid] }).data.reports.length, 0)
+  const step = mergePlan(publicCopy, local, all)
+  assert.equal(step.updated, 1)
+  assert.equal(step.data.reports.length, 1)
+  assert.equal(step.data.trips[0].orbit.memories[0].text, text)
+  const ferry = change(v, 'change', { kind: 'ferry', note: 'local only' })
+  const second = mergePlan(step.data, result(ferry), { trips: true }).data
+  assert.equal(second.trips[0].orbit.events[0].note, text)
+  assert.equal(second.trips[0].orbit.events[1].note, undefined)
+  assert.equal(second.trips[0].letters.length, 1)
+  assert.equal(second.trips[0].orbit.mail[0].text, text)
+  assert.equal(mergePlan(second, local, all).added, 0)
+  const split = mergePlan(result(change(a, 'change', { kind: 'beacon' })), local, all)
+  assert.equal(split.conflicts.length, 1)
+  assert.equal(split.data.trips.length, 3)
+  assert.equal(split.data.reports[0].ids[0], split.data.trips[2].uid)
+  assert.equal(mergePlan(split.data, local, all).added, 0)
+  assert.equal(mergePlan(empty(), local, all, ['report:' + note.id]).data.reports.length, 0)
+  assert.equal(mergePlan(empty(), local, all, [a.uid]).data.reports.length, 0)
+})
+test('Media authorization, type limits, deduplication, account removal and per-owner outbox keys', async () => {
+  const db1 = db(),
+    { run } = accounts(db1, { env: {}, media: true })
+  const login = () => ({
+    agreed: true,
+    method: 'key',
+    key: 'OA-' + randomBytes(32).toString('hex'),
+    create: true,
+  })
+  const first = login(),
+    a = await run('login', first),
+    b = await run('login', login()),
+    c = await run('login', first)
+  assert.notEqual(a.queue, b.queue)
+  assert.equal(a.queue, c.queue)
+  assert.notEqual(a.secret, c.secret)
+  const request = { mime: 'image/png', file: png }
+  await assert.rejects(run('upload', { ...request, mime: 'image/gif' }, a.secret), /invalid/)
+  await assert.rejects(run('upload', { ...request, file: Buffer.from('bad') }, a.secret), /invalid/)
+  const { id } = await run('upload', request, a.secret)
+  assert.deepEqual(await run('upload', request, c.secret), { id, duplicate: true })
+  assert.equal((await run('read', {}, a.secret)).media.used, png.byteLength)
+  assert.equal((await run('read', {}, b.secret)).media.items.length, 0)
+  assert.deepEqual(Buffer.from((await run('download', { id }, c.secret)).body), png)
+  for (const op of ['unfile', 'download']) await assert.rejects(run(op, { id }, b.secret), /gone/)
+  await run('unfile', { id }, a.secret)
+  await assert.rejects(run('download', { id }, c.secret), /gone/)
+  const { id: second } = await run('upload', request, c.secret)
+  await run('erase', first, a.secret)
+  assert.equal(db1.prepare('SELECT count(*) AS n FROM souvenirs WHERE id=?').get(second).n, 0)
+  assert.equal(db1.prepare('SELECT count(*) AS n FROM delivery_keys WHERE owner=?').get(a.id).n, 0)
+  assert.throws(() => mediaStore(db1).save(b.id, 'image/png', png), /denied/)
+  assert.throws(
+    () => mediaStore(db1, { enabled: true, allowance: 15 }).save(b.id, 'image/png', png),
+    /large/,
+  )
+  db1.close()
 })

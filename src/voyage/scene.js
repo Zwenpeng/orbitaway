@@ -1,3 +1,4 @@
+import { embellish } from '../universe/growth.js'
 import { random, biomes, palettes, props, skies } from './world.js'
 const inks = [
   ['#152644', '#485e9a', '#ff9566', '#ffdf99', '#f35023', '#a12b20', '#342f58'],
@@ -9,6 +10,8 @@ const cream = '#fff3cd',
   navy = '#142344',
   gold = '#ffce66'
 export function landscape(canvas, d, lit = false) {
+  const effects = d.effects || []
+  if (effects.includes('beacon')) lit = !lit
   const {
       seed,
       world: { scene },
@@ -17,7 +20,7 @@ export function landscape(canvas, d, lit = false) {
     p = palettes.indexOf(scene.palette)
   const [night, blue, pink, dawn, hot, shade, rock] = inks[p]
   let r = random(seed ^ 0x984ca)
-  const c = canvas.getContext('2d'),
+  const c = canvas.getContext('2d', { willReadFrequently: true }),
     W = 1120,
     H = 680
   c.save()
@@ -316,6 +319,7 @@ export function landscape(canvas, d, lit = false) {
     })
   }
   c.restore()
+  embellish(c, d, effects)
   // Fine two-colour grain. Bake once, then animate only the sky overlay.
   const im = c.getImageData(0, 0, canvas.width, canvas.height),
     pixels = im.data
@@ -330,11 +334,12 @@ export function landscape(canvas, d, lit = false) {
 }
 let last
 export function printScene(d) {
-  if (last?.uid !== d.uid) {
+  const key = d.uid + ':' + d.seed + ':' + (d.effects || []).join(',')
+  if (last?.uid !== key) {
     const canvas = document.createElement('canvas')
     canvas.width = 1120
     canvas.height = 680
-    last = { uid: d.uid, image: landscape(canvas, d) }
+    last = { uid: key, image: landscape(canvas, d) }
   }
   return last.image
 }
